@@ -367,6 +367,55 @@
             backdrop-filter: blur(12px);
             border-top: 1px solid rgba(56, 189, 248, 0.3);
         }
+                /* Gamificação do Treinamento */
+        .quiz-stat-pill {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .pill-xp {
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .pill-streak {
+            background: rgba(239, 68, 68, 0.14);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .quiz-channel-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 5px 14px;
+            border-radius: 999px;
+        }
+        .rank-badge {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+        }
+        .quiz-metric-box {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 10px;
+        }
     </style>
 </head>
 <body>
@@ -405,46 +454,90 @@
 
         <div class="tab-content" id="myTabContent">
 
-            <!-- Módulo 1: Simulador de Ligações -->
+                        <!-- Módulo 1: Simulador de Ligações e Abordagens -->
             <div class="tab-pane fade {% if not mostrar_analise %}show active{% endif %}" id="quiz" role="tabpanel">
                 <div class="info-banner mb-4">
                     <h5 class="fw-bold mb-2 text-success">
                         🎧 A principal arma do crime é a sua própria mente
                     </h5>
                     <p class="mb-2 text-light opacity-75">
-                        Hoje, os golpistas raramente usam "hackers" ou vírus complexos para roubar dinheiro. Eles utilizam a <strong class="text-white">Engenharia Social</strong>: técnicas de manipulação psicológica desenhadas para gerar urgência, medo ou ganância, fazendo com que <strong class="text-white">você mesmo</strong> entregue suas senhas ou transfira valores.
+                        Hoje, os golpistas raramente usam "hackers" ou vírus complexos para roubar dinheiro. Eles utilizam a <strong class="text-white">Engenharia Social</strong>: técnicas de manipulação psicológica desenhadas para gerar urgência, medo ou ganância, fazendo com que <strong class="text-white">você mesmo</strong> entregue suas senhas, clique em links ou transfira valores.
                     </p>
                     <hr class="border-success opacity-25">
                     <div class="d-flex align-items-center mt-3">
                         <div class="fs-2 me-3">🚨</div>
                         <div>
-                            <p class="mb-0 fw-bold text-white">O Seu Desafio:</p>
+                            <p class="mb-0 fw-bold text-white">O Seu Desafio (7 Situações Reais):</p>
                             <p class="mb-0 small text-secondary">
-                                Este simulador interativo recria abordagens criminosas reais baseadas em boletins de ocorrência. Teste seus reflexos, tome decisões sob pressão e descubra se você consegue identificar a armadilha antes que seja tarde.
+                                Este simulador interativo recria abordagens criminosas reais por ligação, vídeo e mensagens. Acumule pontos XP, mantenha sua sequência de acertos e descubra qual é o seu nível de proteção digital.
                             </p>
                         </div>
                     </div>
                 </div>
 
                 <div class="card cyber-card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <span>📞 Simulador Prático: Não caia na lábia</span>
-                        <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25" id="quiz-progresso-texto">Situação 1 de 4</span>
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>🛡️ Simulador Prático: Não caia na lábia</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="quiz-stat-pill pill-xp" id="quiz-xp">⭐ 0 XP</span>
+                            <span class="quiz-stat-pill pill-streak" id="quiz-streak">🔥 Sequência: 0</span>
+                            <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill" id="quiz-progresso-texto">Situação 1 de 7</span>
+                        </div>
                     </div>
-                    <div class="progress rounded-0" style="height: 4px; background: rgba(255,255,255,0.05);">
-                        <div id="quiz-barra" class="progress-bar bg-info" role="progressbar" style="width: 25%; transition: width 0.4s ease;"></div>
+                    <div class="progress rounded-0" style="height: 5px; background: rgba(255,255,255,0.06);">
+                        <div id="quiz-barra" class="progress-bar bg-info" role="progressbar" style="width: 14%; transition: width 0.4s ease;"></div>
                     </div>
                     <div class="card-body p-4" id="quiz-container">
-                        <h5 id="pergunta-texto" class="mb-4 text-start lh-base text-white"></h5>
-                        <div id="botoes-opcoes" class="d-grid gap-2"></div>
-                        <div id="feedback-container" class="mt-4 p-3 rounded-3 d-none"></div>
-                        <div class="text-center">
-                            <button id="btn-proximo" class="btn btn-info fw-bold px-4 mt-3 d-none" onclick="proximaPergunta()">Próxima Situação ➔</button>
-                            <button id="btn-reiniciar-quiz" class="btn btn-outline-light fw-bold px-4 mt-3 d-none" onclick="reiniciarQuiz()">🔄 Refazer Treinamento</button>
+                        <!-- Área das Perguntas -->
+                        <div id="quiz-etapa-ativa">
+                            <div class="mb-3">
+                                <span id="quiz-canal-badge" class="quiz-channel-badge">📞 Ligação Telefônica</span>
+                            </div>
+                            <h5 id="pergunta-texto" class="mb-4 text-start lh-base text-white"></h5>
+                            <div id="botoes-opcoes" class="d-grid gap-2"></div>
+                            <div id="feedback-container" class="mt-4 p-3 rounded-3 d-none"></div>
+                            <div class="text-center">
+                                <button id="btn-proximo" class="btn btn-info fw-bold px-4 mt-3 d-none" onclick="avancarQuiz()">Próxima Situação ➔</button>
+                            </div>
+                        </div>
+
+                        <!-- Tela Final Gamificada -->
+                        <div id="quiz-resultado-final" class="d-none text-center py-3">
+                            <div id="resultado-icone" class="display-3 mb-2">🏆</div>
+                            <span id="resultado-patente" class="rank-badge mb-3">ESCUDO BLINDADO</span>
+                            <h4 id="resultado-titulo" class="fw-bold text-white mb-2"></h4>
+                            <p id="resultado-mensagem" class="text-secondary mx-auto mb-4" style="max-width: 580px;"></p>
+
+                            <div class="row g-3 justify-content-center mb-4">
+                                <div class="col-4 col-md-3">
+                                    <div class="quiz-metric-box">
+                                        <div class="fs-4 fw-bold text-info" id="res-acertos">0/7</div>
+                                        <small class="text-secondary">Acertos</small>
+                                    </div>
+                                </div>
+                                <div class="col-4 col-md-3">
+                                    <div class="quiz-metric-box">
+                                        <div class="fs-4 fw-bold text-warning" id="res-xp">0</div>
+                                        <small class="text-secondary">Pontos XP</small>
+                                    </div>
+                                </div>
+                                <div class="col-4 col-md-3">
+                                    <div class="quiz-metric-box">
+                                        <div class="fs-4 fw-bold text-success" id="res-sequencia">0</div>
+                                        <small class="text-secondary">Maior Sequência</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <button class="btn btn-info fw-bold px-4" onclick="reiniciarQuiz()">🔄 Refazer Treinamento</button>
+                                <button class="btn btn-outline-success fw-bold px-4" onclick="irParaCartilha()">📥 Baixar Cartilha Gratuita</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
 
             <!-- Módulo 2: Simulador de WhatsApp -->
             <div class="tab-pane fade" id="zap" role="tabpanel">
@@ -747,10 +840,11 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script do Simulador de Ligações -->
+        <!-- Script do Simulador de Ligações e Gamificação -->
     <script>
         const perguntas = [
             {
+                canal: "📞 Ligação — Falsa Segurança Bancária",
                 cenario: "[Ligação 1] 'Olá, aqui é da segurança do seu banco. Identificamos uma compra suspeita de R$ 4.500,00. Para cancelar, confirme sua senha ou instale nosso app de proteção.'",
                 opcoes: [
                     "A) Confirma a senha rapidamente.",
@@ -763,6 +857,7 @@
                 feedbackIncorreto: "❌ ERRO CRÍTICO! Você deu acesso ao golpista."
             },
             {
+                canal: "📞 Ligação — Clonagem de WhatsApp",
                 cenario: "[Ligação 2] 'Boa tarde, falo do WhatsApp. Sua conta foi clonada. Para resolver, vou enviar um código de 6 dígitos por SMS. Me informe o código.'",
                 opcoes: [
                     "A) Informa o código para recuperar a conta.",
@@ -775,6 +870,7 @@
                 feedbackIncorreto: "❌ FALHOU! Você acabou de entregar seu WhatsApp para o golpista."
             },
             {
+                canal: "📞 Ligação — URA e Acesso Remoto",
                 cenario: "[Ligação 3] Voz robótica: 'Compra aprovada de R$ 5.900,00. Digite 1 para confirmar ou 2 para cancelar com nossa central.' Ao digitar 2, um atendente pede para você instalar o aplicativo 'AnyDesk' no celular para que ele possa bloquear a fraude.",
                 opcoes: [
                     "A) Instala o aplicativo imediatamente, pois o cancelamento precisa ser rápido e a gravação parecia oficial.",
@@ -787,7 +883,8 @@
                 feedbackIncorreto: "❌ ERRO CRÍTICO! O AnyDesk dá controle total do seu aparelho ao golpista. Ele vai acessar o banco e esvaziar sua conta enquanto você assiste a tela se mexer sozinha."
             },
             {
-                cenario: "[Ligação 4] 'Mãe/Pai, sou eu. Meu celular quebrou, estou usando esse número provisório. Preciso de um PIX urgente para pagar o conserto.'",
+                canal: "💬 Mensagem — Falso Familiar",
+                cenario: "[Situação 4] 'Mãe/Pai, sou eu. Meu celular quebrou, estou usando esse número provisório. Preciso de um PIX urgente para pagar o conserto.'",
                 opcoes: [
                     "A) Faz o PIX rapidamente.",
                     "B) Pede para mandar um áudio.",
@@ -797,27 +894,79 @@
                 correta: 2,
                 feedbackCorreto: "✅ MUITO BEM! Sempre confirme por chamada de vídeo ou ligando para o número antigo.",
                 feedbackIncorreto: "❌ CUIDADO! Golpistas usam fotos roubadas e até áudios clonados. Ligue para o número antigo!"
+            },
+            {
+                canal: "💬 WhatsApp — Link Malicioso (Controle do Celular)",
+                cenario: "[Mensagem no WhatsApp] Você recebe uma mensagem urgente com um link encurtado: 'Saiu uma intimação/comprovante no seu nome! Clique aqui para visualizar o arquivo'. Ao abrir, o site pede para baixar um aplicativo fora da loja oficial (.APK) e ativar a permissão de 'Acessibilidade' do celular.",
+                opcoes: [
+                    "A) Baixa o arquivo e ativa a permissão rapidamente para descobrir do que se trata.",
+                    "B) Clica no link para ver o documento, confiando que o celular vai bloquear se houver vírus.",
+                    "C) Não clica no link, nunca instala aplicativos fora da loja oficial (.APK) nem concede permissão de 'Acessibilidade', e bloqueia o remetente.",
+                    "D) Encaminha o link para um amigo abrir primeiro no celular dele para testar se é seguro."
+                ],
+                correta: 2,
+                feedbackCorreto: "✅ EXCELENTE! Arquivos externos (.APK) combinados com permissão de 'Acessibilidade' instalam vírus de controle remoto (Trojans), permitindo que o golpista opere seu celular à distância e esvazie contas bancárias.",
+                feedbackIncorreto: "❌ PERIGO EXTREMO! Esse link instala um malware que entrega o controle total do seu aparelho ao criminoso — ele consegue ler senhas, códigos SMS e fazer transações mesmo com a tela apagada."
+            },
+            {
+                canal: "📹 Chamada de Vídeo — Falso Juiz",
+                cenario: "[Chamada de Vídeo] Um homem de terno, com brasão da Justiça ao fundo, faz uma videochamada apresentando-se como 'Juiz' ou 'Diretor de Secretaria do Tribunal'. Ele cita dados reais de um processo seu, anuncia que um valor foi liberado e pede para você compartilhar a tela e fazer operações no aplicativo do seu banco para 'vincular o alvará'.",
+                opcoes: [
+                    "A) Compartilha a tela e abre o banco, pois viu o rosto dele, o brasão oficial e ele sabia os dados do processo.",
+                    "B) Pede para ele mostrar a carteira funcional na câmera e, caso mostre, segue as instruções no aplicativo bancário.",
+                    "C) Encerra a videochamada na hora: juízes jamais ligam por vídeo para orientar operações em aplicativos bancários ou pedir compartilhamento de tela. Confirma tudo diretamente com seu advogado ou no fórum.",
+                    "D) Abre o banco sem compartilhar a tela, mas executa os comandos que ele ditar para não perder o prazo judicial."
+                ],
+                correta: 2,
+                feedbackCorreto: "✅ PERFEITO! Golpistas usam cenários falsos, dados públicos de processos e até inteligência artificial (deepfake) para impor autoridade. Nenhum juiz ou tribunal liga por vídeo para mandar você mexer no app do banco.",
+                feedbackIncorreto: "❌ CAIU NA ARMADILHA! O 'falso juiz' usa intimidação e o compartilhamento de tela para capturar seus dados, induzir você a contratar empréstimos ou realizar um PIX disfarçado de 'validação de alvará'."
+            },
+            {
+                canal: "🎧 Central de Atendimento — Passo a Passo Guiado",
+                cenario: "[Ligação da Falsa Central] Um suposto atendente diz que sua conta será bloqueada hoje se você não atualizar o 'módulo de segurança'. Ele começa a te guiar no celular passo a passo: 'Abra o app do banco, clique em Pagamentos, depois em PIX, digite esse código de protocolo no campo de valor e confirme com sua biometria'.",
+                opcoes: [
+                    "A) Segue o passo a passo calmamente, pois o atendente usa termos técnicos e garantiu que é apenas um código de cancelamento.",
+                    "B) Faz o procedimento quase todo e só pergunta no final por que apareceu o nome de outra pessoa na tela.",
+                    "C) Interrompe e desliga imediatamente: o suposto 'código de protocolo' digitado na tela de PIX ou pagamento é, na verdade, uma transferência real. Nunca siga comandos 'clique aqui, clique ali' por telefone.",
+                    "D) Pede para o atendente mandar esse passo a passo escrito no WhatsApp para você fazer depois com calma."
+                ],
+                correta: 2,
+                feedbackCorreto: "✅ MANDOU MUITO BEM! Essa é a Engenharia Social Guiada: o golpista te conduz com comandos rápidos ('clique aqui, clique ali') para que você mesmo aprove um PIX, pague um boleto ou contrate um empréstimo com sua própria biometria.",
+                feedbackIncorreto: "❌ ERRO CRÍTICO! Nenhuma central legítima guia o cliente passo a passo dentro do app do banco para digitar 'códigos' em telas de pagamento ou PIX. Você acabou de autorizar a saída do seu próprio dinheiro!"
             }
         ];
 
         let atual = 0;
         let acertos = 0;
+        let pontos = 0;
+        let sequencia = 0;
+        let maiorSequencia = 0;
+
+        const etapaAtiva = document.getElementById("quiz-etapa-ativa");
+        const telaResultado = document.getElementById("quiz-resultado-final");
+        const canalBadge = document.getElementById("quiz-canal-badge");
         const perguntaTexto = document.getElementById("pergunta-texto");
         const botoesContainer = document.getElementById("botoes-opcoes");
         const feedbackContainer = document.getElementById("feedback-container");
         const btnProximo = document.getElementById("btn-proximo");
-        const btnReiniciarQuiz = document.getElementById("btn-reiniciar-quiz");
         const progressoTexto = document.getElementById("quiz-progresso-texto");
         const barraProgresso = document.getElementById("quiz-barra");
+        const xpDisplay = document.getElementById("quiz-xp");
+        const streakDisplay = document.getElementById("quiz-streak");
+
+        function atualizarPlacar() {
+            xpDisplay.innerText = `⭐ ${pontos} XP`;
+            streakDisplay.innerText = `🔥 Sequência: ${sequencia}`;
+        }
 
         function carregarPergunta() {
             feedbackContainer.classList.add("d-none");
             btnProximo.classList.add("d-none");
-            btnReiniciarQuiz.classList.add("d-none");
 
             progressoTexto.innerText = `Situação ${atual + 1} de ${perguntas.length}`;
             barraProgresso.style.width = `${((atual + 1) / perguntas.length) * 100}%`;
 
+            canalBadge.innerText = perguntas[atual].canal;
             perguntaTexto.innerText = perguntas[atual].cenario;
             botoesContainer.innerHTML = "";
 
@@ -828,46 +977,129 @@
                 btn.onclick = () => verificarResposta(index, btn);
                 botoesContainer.appendChild(btn);
             });
+
+            atualizarPlacar();
         }
 
         function verificarResposta(index, botaoClicado) {
-            let acertou = index === perguntas[atual].correta;
-            feedbackContainer.classList.remove("d-none", "alert-success", "alert-danger");
+            const indiceCorreto = perguntas[atual].correta;
+            const acertou = index === indiceCorreto;
+
+            feedbackContainer.classList.remove("d-none", "alert", "alert-success", "alert-danger");
 
             if (acertou) {
                 acertos++;
+                sequencia++;
+                if (sequencia > maiorSequencia) maiorSequencia = sequencia;
+
+                const bonus = sequencia >= 2 ? 25 : 0;
+                const ganho = 100 + bonus;
+                pontos += ganho;
+
                 botaoClicado.classList.add("border-success", "bg-success", "bg-opacity-25");
                 feedbackContainer.classList.add("alert", "alert-success");
-                feedbackContainer.innerHTML = `<strong>${perguntas[atual].feedbackCorreto}</strong>`;
+                feedbackContainer.innerHTML = `
+                    <strong>${perguntas[atual].feedbackCorreto}</strong>
+                    <div class="small mt-2 opacity-75">⭐ +${ganho} XP ${bonus > 0 ? "(inclui +25 XP de bônus de sequência!)" : ""}</div>
+                `;
             } else {
+                sequencia = 0;
                 botaoClicado.classList.add("border-danger", "bg-danger", "bg-opacity-25");
+                // Destaca suavemente a alternativa correta para aprendizado
+                botoesContainer.children[indiceCorreto].classList.add("border-success");
+
                 feedbackContainer.classList.add("alert", "alert-danger");
                 feedbackContainer.innerHTML = `<strong>${perguntas[atual].feedbackIncorreto}</strong>`;
             }
 
+            atualizarPlacar();
+
             Array.from(botoesContainer.children).forEach(btn => btn.disabled = true);
 
             if (atual < perguntas.length - 1) {
-                btnProximo.classList.remove("d-none");
+                btnProximo.innerText = "Próxima Situação ➔";
             } else {
-                feedbackContainer.innerHTML += `<hr class="my-2"><div class="small">🏁 Treinamento concluído! Você acertou <strong>${acertos} de ${perguntas.length}</strong> situações.</div>`;
-                btnReiniciarQuiz.classList.remove("d-none");
+                btnProximo.innerText = "🏆 Ver Meu Resultado Final";
+            }
+            btnProximo.classList.remove("d-none");
+        }
+
+        function avancarQuiz() {
+            if (atual < perguntas.length - 1) {
+                atual++;
+                carregarPergunta();
+            } else {
+                mostrarResultadoFinal();
             }
         }
 
-        function proximaPergunta() {
-            atual++;
-            carregarPergunta();
+        function mostrarResultadoFinal() {
+            etapaAtiva.classList.add("d-none");
+            telaResultado.classList.remove("d-none");
+
+            barraProgresso.style.width = "100%";
+            barraProgresso.classList.remove("bg-info");
+            barraProgresso.classList.add("bg-success");
+            progressoTexto.innerText = "Treinamento Concluído";
+
+            document.getElementById("res-acertos").innerText = `${acertos}/${perguntas.length}`;
+            document.getElementById("res-xp").innerText = pontos;
+            document.getElementById("res-sequencia").innerText = maiorSequencia;
+
+            const icone = document.getElementById("resultado-icone");
+            const patente = document.getElementById("resultado-patente");
+            const titulo = document.getElementById("resultado-titulo");
+            const mensagem = document.getElementById("resultado-mensagem");
+
+            if (acertos === perguntas.length) {
+                icone.innerText = "🏆";
+                patente.innerText = "ESCUDO BLINDADO — NÍVEL MÁXIMO";
+                titulo.innerText = "Defesa Impecável contra Engenharia Social!";
+                mensagem.innerText = "Você neutralizou todas as 7 tentativas de golpe sem cair na pressão psicológica. Compartilhe o Escudo Digital Cidadão com amigos e familiares para ajudá-los a se proteger também.";
+            } else if (acertos >= 5) {
+                icone.innerText = "🛡️";
+                patente.innerText = "SENTINELA DIGITAL";
+                titulo.innerText = "Ótimo Reflexo Preventivo!";
+                mensagem.innerText = "Você escapou da maioria das armadilhas, mas ainda houve pontos de atenção. Vale refazer o treinamento e baixar a cartilha gratuita para fechar qualquer brecha.";
+            } else if (acertos >= 3) {
+                icone.innerText = "⚠️";
+                patente.innerText = "ALERTA AMARELO";
+                titulo.innerText = "Atenção Redobrada Necessária";
+                mensagem.innerText = "Os criminosos exploram urgência, medo e figuras de autoridade para confundir até pessoas atentas. Revise as orientações, baixe nossa cartilha e teste novamente até gabaritar.";
+            } else {
+                icone.innerText = "🚨";
+                patente.innerText = "RISCO CRÍTICO";
+                titulo.innerText = "Você Precisa Reforçar sua Blindagem";
+                mensagem.innerText = "Que bom que esse teste aconteceu em um ambiente seguro! Os golpes simulados aqui são os mais aplicados hoje no Brasil. Baixe nossa cartilha gratuita e refaça o simulador agora mesmo.";
+            }
         }
 
         function reiniciarQuiz() {
             atual = 0;
             acertos = 0;
+            pontos = 0;
+            sequencia = 0;
+            maiorSequencia = 0;
+
+            telaResultado.classList.add("d-none");
+            etapaAtiva.classList.remove("d-none");
+            barraProgresso.classList.remove("bg-success");
+            barraProgresso.classList.add("bg-info");
+
             carregarPergunta();
+        }
+
+        function irParaCartilha() {
+            const tabCartilha = document.getElementById("cartilha-tab");
+            if (tabCartilha) {
+                tabCartilha.click();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
         }
 
         carregarPergunta();
     </script>
+
 
     <!-- Script do Simulador de WhatsApp -->
     <script>
