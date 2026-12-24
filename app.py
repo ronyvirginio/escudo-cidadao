@@ -30,6 +30,15 @@ class Cidadao(db.Model):
 with app.app_context():
     db.create_all()
 
+@app.url_defaults
+def cache_busting_static(endpoint, values):
+    if endpoint == 'static':
+        filename = values.get('filename')
+        if filename:
+            caminho_arquivo = os.path.join(app.static_folder, filename)
+            if os.path.exists(caminho_arquivo):
+                values['v'] = int(os.path.getmtime(caminho_arquivo))
+
 
 @app.route('/')
 def index():
@@ -57,12 +66,9 @@ def analise_site():
         url_testada = 'http://' + url_testada
 
     dominio = urlparse(url_testada).netloc
-    # --- INÍCIO DA CORREÇÃO ---
-    # Remove o 'www.' para que o servidor WHOIS não rejeite a consulta
+
     if dominio.startswith('www.'):
         dominio = dominio[4:]
-    # --- FIM DA CORREÇÃO ---
-
     try:
         dados_dominio = whois.whois(dominio)
         data_criacao = dados_dominio.creation_date
@@ -96,20 +102,18 @@ def analise_site():
 
 @app.route('/baixar_cartilha', methods=['POST'])
 def baixar_cartilha():
-    # 1. Captura os dados enviados pelo formulário do HTML
+
     nome = request.form.get('nome')
     email = request.form.get('email')
     cidade = request.form.get('cidade')
     ip_visitante = request.headers.get('X-Forwarded-For', request.remote_addr)
     hora = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
-    # 2. Salva no Banco de Dados
     novo_registro = Cidadao(nome=nome, email=email, cidade=cidade, ip=ip_visitante, data_acesso=hora)
     db.session.add(novo_registro)
     db.session.commit()
     print(f"[CADASTRO REALIZADO] {nome} de {cidade} salvos no banco. Iniciando download do PDF.", flush=True)
 
-    # 3. Entrega o PDF real que está na sua pasta 'static'
     caminho_pdf = os.path.join(app.root_path, 'static', 'cartilha.pdf')
     return send_file(caminho_pdf, as_attachment=True)
 
