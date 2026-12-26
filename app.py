@@ -4,6 +4,7 @@ from datetime import datetime
 from urllib.parse import urlparse
 import os
 from flask_sqlalchemy import SQLAlchemy
+import hmac
 
 app = Flask(__name__)
 
@@ -117,37 +118,17 @@ def baixar_cartilha():
     caminho_pdf = os.path.join(app.root_path, 'static', 'cartilha.pdf')
     return send_file(caminho_pdf, as_attachment=True)
 
-
 @app.route('/admin_relatorio')
 def admin_relatorio():
     senha_secreta = os.environ.get('ADMIN_SENHA')
+    senha_informada = request.args.get('senha', '')
 
-    if not senha_secreta or request.args.get('senha') != senha_secreta:
+    if not senha_secreta or not hmac.compare_digest(senha_informada, senha_secreta):
         abort(403)
-    todos_cidadaos = Cidadao.query.all()
-    todos_cidadaos = Cidadao.query.all()
 
-    html = """
-    <h2>Relatório de Acessos - Escudo Cidadão</h2>
-    <table border='1' cellpadding='10' style='border-collapse: collapse; width: 100%; font-family: Arial;'>
-        <tr style='background-color: #f2f2f2;'>
-            <th>ID</th><th>Nome</th><th>E-mail</th><th>Cidade</th><th>IP</th><th>Data de Acesso</th>
-        </tr>
-    """
+    todos_cidadaos = Cidadao.query.order_by(Cidadao.id.desc()).all()
+    return render_template('admin.html', cidadaos=todos_cidadaos)
 
-    for pessoa in todos_cidadaos:
-        html += f"""
-        <tr>
-            <td>{pessoa.id}</td>
-            <td>{pessoa.nome}</td>
-            <td>{pessoa.email}</td>
-            <td>{pessoa.cidade}</td>
-            <td>{pessoa.ip}</td>
-            <td>{pessoa.data_acesso}</td>
-        </tr>
-        """
 
-    html += "</table>"
-    return html
 if __name__ == '__main__':
     app.run(debug=True)

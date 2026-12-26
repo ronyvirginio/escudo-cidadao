@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Painel Administrativo — Escudo Digital Cidadão</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container my-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <span class="hero-badge mb-2">🔒 Área Restrita</span>
+                <h2 class="fw-bold text-white mb-0">Relatório de Downloads da Cartilha</h2>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2 fs-6">
+                    Total: {{ cidadaos | length }} registros
+                </span>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-light btn-sm fw-semibold">⬅️ Voltar ao Site</a>
+            </div>
+        </div>
+
+        <div class="card cyber-card">
+            <div class="card-header text-info d-flex justify-content-between align-items-center">
+                <span>📋 Cadastros Registrados (mais recentes primeiro)</span>
+            </div>
+            <div class="card-body p-0">
+                {% if cidadaos %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase">
+                                <th class="ps-3">ID</th>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Cidade / UF</th>
+                                <th>IP</th>
+                                <th class="pe-3">Data de Acesso</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pessoa in cidadaos %}
+                            <tr>
+                                <td class="ps-3 text-info fw-semibold">#{{ pessoa.id }}</td>
+                                <td class="fw-medium text-white">{{ pessoa.nome }}</td>
+                                <td class="text-secondary">{{ pessoa.email }}</td>
+                                <td>{{ pessoa.cidade }}</td>
+                                <td><code class="text-warning">{{ pessoa.ip }}</code></td>
+                                <td class="pe-3 text-secondary small">{{ pessoa.data_acesso }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-5 text-secondary">
+                    Nenhum registro encontrado no banco de dados até o momento.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
