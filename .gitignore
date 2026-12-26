@@ -1,1 +1,14 @@
-﻿instance/
+﻿# Banco local e arquivos temporários do Flask
+instance/
+*.db
+*.sqlite3
+
+# Ambiente virtual e cache do Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Configurações da IDE (PyCharm) e segredos locais
+.idea/
+.env
