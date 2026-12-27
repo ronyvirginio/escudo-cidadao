@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Radar de Golpes e Estudos Técnicos | Escudo Digital Cidadão{% endblock %}
+{% block description %}Análises práticas de golpes reais, novas fraudes digitais, spoofing, engenharia social e guias de prevenção atualizados por Ronieryson Pereira Virginio.{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/radar{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 980px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <div class="text-center mb-5">
+        <span class="bento-tag tag-amber mb-2">📡 Radar de Golpes</span>
+        <h1 class="hero-title h2 mb-2">Casos Reais e Análises Técnicas</h1>
+        <p class="text-secondary mx-auto" style="max-width: 680px;">
+            Estudos objetivos sobre como operam os golpes mais recentes no Brasil e o que fazer para identificar cada armadilha antes do prejuízo.
+        </p>
+    </div>
+
+    {% if artigos %}
+    <div class="row g-4">
+        {% for artigo in artigos %}
+        <div class="col-md-6">
+            <a href="{{ url_for('ver_artigo', slug=artigo.slug) }}" class="bento-card bento-glow-amber text-decoration-none h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="bento-tag tag-amber">{{ artigo.category }}</span>
+                    <span class="small text-secondary">{{ artigo.date }} • {{ artigo.read_time }}</span>
+                </div>
+                <h2 class="h5 fw-bold text-white mb-2">{{ artigo.title }}</h2>
+                <p class="text-secondary small mb-4">{{ artigo.description }}</p>
+                <span class="mt-auto text-warning fw-semibold small">Ler análise completa ➔</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card cyber-card p-5 text-center text-secondary">
+        Nenhum estudo publicado ainda. Em breve novos casos reais serão adicionados ao Radar.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -540,7 +540,6 @@ body {
 .tag-red { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
 .tag-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
 
-/* Prévia visual do WhatsApp no Bento Card */
 .mini-zap-preview {
     background: #0b141a;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -555,4 +554,48 @@ body {
     padding: 8px 10px;
     border-radius: 8px;
     border-top-left-radius: 0;
+}
+.artigo-conteudo {
+    color: rgba(241, 245, 249, 0.88);
+    line-height: 1.75;
+    font-size: 1.02rem;
+}
+
+.artigo-conteudo h2 {
+    color: #38bdf8;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.artigo-conteudo h3 {
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.artigo-conteudo ul,
+.artigo-conteudo ol {
+    padding-left: 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.artigo-conteudo li {
+    margin-bottom: 0.5rem;
+}
+
+.artigo-conteudo blockquote {
+    border-left: 4px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.08);
+    padding: 1rem 1.25rem;
+    border-radius: 0 12px 12px 0;
+    margin: 1.5rem 0;
+    color: #e2e8f0;
+}
+
+.artigo-conteudo blockquote p:last-child {
+    margin-bottom: 0;
 }

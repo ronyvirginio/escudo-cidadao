@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ artigo.title }} | Escudo Digital Cidadão{% endblock %}
+{% block description %}{{ artigo.description }}{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/radar/{{ artigo.slug }}{% endblock %}
+
+{% block head_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ artigo.title | tojson }},
+  "description": {{ artigo.description | tojson }},
+  "datePublished": {{ artigo.date | tojson }},
+  "author": {
+    "@type": "Person",
+    "name": "Ronieryson Pereira Virginio",
+    "url": "https://escudocidadao.com.br/sobre"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Escudo Digital Cidadão",
+    "url": "https://escudocidadao.com.br/"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 860px;">
+    <div class="mb-4">
+        <a href="{{ url_for('radar') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Radar de Golpes</a>
+    </div>
+
+    <article class="card cyber-card p-4 p-md-5">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="bento-tag tag-amber">{{ artigo.category }}</span>
+            <span class="small text-secondary">{{ artigo.date }} • Leitura: {{ artigo.read_time }}</span>
+        </div>
+
+        <h1 class="hero-title h2 mb-3">{{ artigo.title }}</h1>
+        <p class="text-secondary small mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+            Por <a href="{{ url_for('sobre') }}" class="text-info text-decoration-none fw-semibold">Ronieryson Pereira Virginio</a> • Escudo Digital Cidadão
+        </p>
+
+        <div class="artigo-conteudo">
+            {{ artigo.html | safe }}
+        </div>
+
+        <!-- Links internos para fortalecer o SEO do site -->
+        <div class="mt-5 pt-4 border-top border-secondary border-opacity-25">
+            <div class="p-3 p-md-4 rounded-4 bg-dark bg-opacity-50 border border-info border-opacity-25">
+                <h2 class="h6 fw-bold text-info mb-2">🛡️ Coloque a proteção em prática</h2>
+                <p class="small text-secondary mb-3">
+                    Recebeu um link duvidoso ou quer testar seus reflexos contra engenharia social? Use nossas ferramentas gratuitas:
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('ferramenta_whois') }}" class="btn btn-outline-info btn-sm fw-semibold">🌐 Verificar Site (WHOIS)</a>
+                    <a href="{{ url_for('simulador_ligacoes') }}" class="btn btn-outline-light btn-sm fw-semibold">📞 Simulador de Ligações</a>
+                    <a href="{{ url_for('fui_vitima') }}" class="btn btn-outline-danger btn-sm fw-semibold">🚨 Caiu em um Golpe?</a>
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}

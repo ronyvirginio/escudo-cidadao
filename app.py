@@ -1,10 +1,11 @@
-from flask import Flask, render_template, request, send_file, abort, send_from_directory
+from flask import Flask, render_template, request, send_file, Response, abort, send_from_directory
 import whois
 from datetime import datetime
 from urllib.parse import urlparse
 import os
 from flask_sqlalchemy import SQLAlchemy
 import hmac
+import markdown
 
 app = Flask(__name__)
 
@@ -30,6 +31,49 @@ class Cidadao(db.Model):
 # Cria o banco de dados automaticamente
 with app.app_context():
     db.create_all()
+
+CONTEUDO_DIR = os.path.join(app.root_path, 'conteudo')
+
+def ler_artigo_md(slug):
+    if not os.path.isdir(CONTEUDO_DIR):
+        return None
+
+    arquivos_validos = {
+        f[:-3]: f for f in os.listdir(CONTEUDO_DIR) if f.endswith('.md')
+    }
+    if slug not in arquivos_validos:
+        return None
+
+    caminho = os.path.join(CONTEUDO_DIR, arquivos_validos[slug])
+    with open(caminho, 'r', encoding='utf-8') as f:
+        texto_bruto = f.read()
+
+    conversor = markdown.Markdown(extensions=['meta', 'extra'])
+    html_gerado = conversor.convert(texto_bruto)
+    meta = conversor.Meta
+
+    return {
+        'slug': slug,
+        'title': meta.get('title', [slug.replace('-', ' ').title()])[0],
+        'description': meta.get('description', ['Estudo técnico sobre segurança digital e prevenção a golpes.'])[0],
+        'category': meta.get('category', ['Radar de Golpes'])[0],
+        'date': meta.get('date', ['2026-12-27'])[0],
+        'read_time': meta.get('readtime', ['3 min'])[0],
+        'html': html_gerado,
+    }
+def listar_artigos():
+    if not os.path.isdir(CONTEUDO_DIR):
+        return []
+
+    artigos = []
+    for arquivo in os.listdir(CONTEUDO_DIR):
+        if arquivo.endswith('.md'):
+            artigo = ler_artigo_md(arquivo[:-3])
+            if artigo:
+                artigos.append(artigo)
+
+    artigos.sort(key=lambda item: item['date'], reverse=True)
+    return artigos
 
 @app.url_defaults
 def cache_busting_static(endpoint, values):
@@ -76,11 +120,61 @@ def ferramenta_whois():
 def fui_vitima():
     return render_template('fui_vitima.html')
 
-
-
 @app.route('/radar')
 def radar():
-    return render_template('index.html', mostrar_analise=False)
+    artigos = listar_artigos()
+    return render_template('radar.html', artigos=artigos)
+
+
+@app.route('/radar/<slug>')
+def ver_artigo(slug):
+    artigo = ler_artigo_md(slug)
+    if not artigo:
+        abort(404)
+    return render_template('artigo.html', artigo=artigo)
+
+
+@app.route('/sitemap.xml')
+def sitemap():
+    base_url = 'https://escudocidadao.com.br'
+    rotas_fixas = [
+        ('/', '1.0', 'weekly'),
+        ('/simuladores/ligacoes', '0.9', 'monthly'),
+        ('/simuladores/whatsapp', '0.9', 'monthly'),
+        ('/ferramentas/whois', '0.9', 'monthly'),
+        ('/fui-vitima', '0.9', 'monthly'),
+        ('/radar', '0.9', 'weekly'),
+        ('/sobre', '0.8', 'monthly'),
+    ]
+
+    urls_xml = []
+    for caminho, prioridade, freq in rotas_fixas:
+        urls_xml.append(
+            f"  <url>\n"
+            f"    <loc>{base_url}{caminho}</loc>\n"
+            f"    <changefreq>{freq}</changefreq>\n"
+            f"    <priority>{prioridade}</priority>\n"
+            f"  </url>"
+        )
+
+    for artigo in listar_artigos():
+        urls_xml.append(
+            f"  <url>\n"
+            f"    <loc>{base_url}/radar/{artigo['slug']}</loc>\n"
+            f"    <lastmod>{artigo['date']}</lastmod>\n"
+            f"    <changefreq>monthly</changefreq>\n"
+            f"    <priority>0.8</priority>\n"
+            f"  </url>"
+        )
+
+    xml_final = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + '\n'.join(urls_xml)
+        + '\n</urlset>'
+    )
+    return Response(xml_final, mimetype='application/xml')
+
 
 
 @app.route('/sobre')
@@ -95,6 +189,7 @@ def robots_txt():
 @app.route('/robots.txt')
 def robots_txt():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), 'robots.txt'), 200, {'Content-Type': 'text/plain'}
+
 
 @app.route('/analise', methods=['POST'])
 def analise_site():
