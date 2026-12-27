@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Ronieryson Pereira Virginio — Oficial Investigador de Polícia Civil e Criador do Escudo Digital Cidadão{% endblock %}
+{% block description %}Conheça Ronieryson Pereira Virginio, Oficial Investigador de Polícia Civil e idealizador do Escudo Digital Cidadão. Plataforma independente e gratuita de segurança digital e prevenção a golpes.{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/sobre{% endblock %}
+
+{% block head_extra %}
+<!-- Dados Estruturados específicos para Página de Perfil (SEO) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Ronieryson Pereira Virginio",
+    "alternateName": "Rony Virginio",
+    "jobTitle": "Oficial Investigador de Polícia Civil",
+    "description": "Oficial Investigador de Polícia Civil, idealizador e desenvolvedor do Escudo Digital Cidadão, plataforma independente de educação em segurança digital, prevenção a fraudes e inteligência em fontes abertas (OSINT).",
+    "url": "https://escudocidadao.com.br/sobre",
+    "email": "mailto:rony.vontade@gmail.com",
+    "homeLocation": {
+      "@type": "Place",
+      "name": "Barra de São Francisco, Espírito Santo, Brasil"
+    },
+    "alumniOf": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "Ciências Contábeis"
+      },
+      {
+        "@type": "EducationalOrganization",
+        "name": "Pós-Graduação em Big Data e Inteligência Artificial"
+      }
+    ],
+    "knowsAbout": [
+      "Investigação de Crimes Cibernéticos",
+      "Segurança Digital",
+      "Prevenção a Golpes Online",
+      "Cibersegurança",
+      "OSINT",
+      "Análise de Dados",
+      "Python",
+      "Desenvolvimento Web"
+    ],
+    "sameAs": [
+      "https://github.com/ronyvirginio"
+    ]
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <!-- Cabeçalho de Autoridade (H1 focado no nome) -->
+    <section class="card cyber-card p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-md-3 text-center">
+                <img src="{{ url_for('static', filename='escudo.jpg') }}" alt="Escudo Digital Cidadão por Ronieryson Pereira Virginio" class="img-fluid rounded-4 border border-info border-opacity-50 shadow" style="max-width: 150px;">
+            </div>
+            <div class="col-md-9">
+                <span class="hero-badge mb-2">🛡️ Oficial Investigador de Polícia Civil • Idealizador</span>
+                <h1 class="hero-title h2 mb-2">Ronieryson Pereira Virginio</h1>
+                <p class="text-info fw-semibold small mb-3">
+                    Oficial Investigador de Polícia Civil • Criador do Escudo Digital Cidadão 
+                </p>
+                <p class="text-light opacity-75 mb-3">
+                    <strong>Oficial Investigador de Polícia Civil</strong> e idealizador do <strong>Escudo Digital Cidadão</strong>, iniciativa pessoal, independente e gratuita voltada à educação preventiva contra golpes virtuais, engenharia social e fraudes financeiras no Brasil. O projeto une a experiência prática no enfrentamento a estelionatos digitais com tecnologia, análise de dados e ferramentas de verificação acessíveis ao cidadão comum.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="https://github.com/ronyvirginio" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm fw-semibold">💻 GitHub Oficial</a>
+                    <a href="mailto:rony.vontade@gmail.com" class="btn btn-outline-info btn-sm fw-semibold">✉️ Entrar em Contato</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formação e Áreas de Atuação Técnica -->
+    <section class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card cyber-card p-4 h-100">
+                <h2 class="h5 fw-bold text-info mb-3">🎓 Formação Acadêmica</h2>
+                <ul class="list-unstyled small text-light opacity-75 mb-0 d-flex flex-column gap-3">
+                    <li>
+                        <strong class="text-white d-block">Ciência da Computação (Em andamento)</strong>
+                        Desenvolvimento de sistemas, estruturas de dados, bancos de dados relacionais e arquitetura web.
+                    </li>
+                    <li>
+                        <strong class="text-white d-block">Pós-Graduação em Big Data e Inteligência Artificial</strong>
+                        Análise de grandes volumes de dados, modelagem analítica e aplicação prática de tecnologia.
+                    </li>
+                    <li>
+                        <strong class="text-white d-block">Bacharelado em Ciências Contábeis</strong>
+                        Base analítica em auditoria, rastreamento financeiro e identificação de inconsistências.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card cyber-card p-4 h-100">
+                <h2 class="h5 fw-bold text-info mb-3">🛡️ Atuação &amp; Foco Técnico</h2>
+                <ul class="list-unstyled small text-light opacity-75 mb-0 d-flex flex-column gap-3">
+                    <li>
+                        <strong class="text-white d-block">Prevenção a Fraudes e Engenharia Social</strong>
+                        Análise contínua das táticas usadas em golpes de WhatsApp, falsas centrais bancárias, spoofing e sites fraudulentos.
+                    </li>
+                    <li>
+                        <strong class="text-white d-block">Inteligência em Fontes Abertas (OSINT)</strong>
+                        Verificação de domínios (WHOIS), análise de metadados, rastreamento de infraestrutura web e preservação de evidências digitais.
+                    </li>
+                    <li>
+                        <strong class="text-white d-block">Engenharia de Software</strong>
+                        Construção de aplicações web com Python (Flask), PostgreSQL, HTML5, CSS3 e JavaScript.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- História e Missão do Projeto -->
+    <section class="card cyber-card p-4 p-md-5 mb-4">
+        <h2 class="h4 fw-bold text-white mb-3">Sobre o Escudo Digital Cidadão</h2>
+        <p class="text-light opacity-75">
+            O <strong>Escudo Digital Cidadão</strong> nasceu originalmente como um projeto de extensão universitária em Ciência da Computação e evoluiu para uma plataforma pública, independente e 100% gratuita — mantida de forma autônoma, sem vínculo institucional governamental.
+        </p>
+        <p class="text-light opacity-75">
+            A premissa da plataforma é direta: a maioria das vítimas não cai em golpes por falta de inteligência, mas por ser pega de surpresa sob forte pressão psicológica. Por isso, em vez de oferecer apenas textos genéricos, o projeto reúne simuladores realistas, ferramentas de checagem imediata e protocolos claros de reação.
+        </p>
+
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <a href="{{ url_for('simulador_ligacoes') }}" class="d-block p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-decoration-none h-100">
+                    <strong class="text-info d-block mb-1">📞 Simuladores Práticos</strong>
+                    <span class="small text-secondary">Treine sua reação contra engenharia social e golpes no WhatsApp.</span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('ferramenta_whois') }}" class="d-block p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-decoration-none h-100">
+                    <strong class="text-info d-block mb-1">🌐 Verificador WHOIS</strong>
+                    <span class="small text-secondary">Consulte a idade de domínios antes de informar dados ou fazer PIX.</span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('fui_vitima') }}" class="d-block p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-decoration-none h-100">
+                    <strong class="text-danger d-block mb-1">🚨 Protocolo M.E.D.</strong>
+                    <span class="small text-secondary">Guia passo a passo para agir nos primeiros minutos após uma fraude.</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transparência e Código Aberto -->
+    <section class="card cyber-card p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h2 class="h5 fw-bold text-white mb-1">💻 Projeto Transparente e Código Aberto</h2>
+                <p class="small text-secondary mb-0">
+                    O código-fonte do Escudo Digital Cidadão é público no GitHub para auditoria, aprendizado e colaboração da comunidade.
+                </p>
+            </div>
+            <a href="https://github.com/ronyvirginio/escudo-cidadao" target="_blank" rel="noopener" class="btn btn-outline-info btn-sm fw-bold text-nowrap">
+                Ver Repositório ➔
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}

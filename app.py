@@ -85,7 +85,7 @@ def radar():
 
 @app.route('/sobre')
 def sobre():
-    return render_template('index.html', mostrar_analise=False)
+    return render_template('sobre.html')
 
 
 '''@app.route('/robots.txt')
