@@ -59,22 +59,23 @@ def index():
 
 @app.route('/simuladores/ligacoes')
 def simulador_ligacoes():
-    return render_template('index.html', mostrar_analise=False)
+    return render_template('simulador_ligacoes.html')
 
 
 @app.route('/simuladores/whatsapp')
 def simulador_whatsapp():
-    return render_template('index.html', mostrar_analise=False)
+    return render_template('simulador_whatsapp.html')
 
 
 @app.route('/ferramentas/whois')
 def ferramenta_whois():
-    return render_template('index.html', mostrar_analise=True)
+    return render_template('whois.html')
 
 
 @app.route('/fui-vitima')
 def fui_vitima():
-    return render_template('index.html', mostrar_analise=False)
+    return render_template('fui_vitima.html')
+
 
 
 @app.route('/radar')
@@ -135,7 +136,7 @@ def analise_site():
         alerta = "ERRO NA ANÁLISE: Não foi possível verificar o registro. Não insira seus dados."
         classe_alerta = "alert-danger"
 
-    return render_template('home.html', alerta=alerta, classe_alerta=classe_alerta, url_testada=url_testada,
+    return render_template('whois.html', alerta=alerta, classe_alerta=classe_alerta, url_testada=url_testada,
                            mostrar_analise=True)
 
 

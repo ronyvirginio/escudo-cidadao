@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Caiu em um Golpe? Protocolo de Emergência e M.E.D. do PIX | Escudo Digital Cidadão{% endblock %}
+{% block description %}Passo a passo imediato para vítimas de golpes digitais: como acionar o M.E.D. do PIX, preservar provas digitais válidas e registrar Boletim de Ocorrência.{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/fui-vitima{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="bento-tag tag-red mb-2">🚨 Protocolo de Emergência</span>
+        <h1 class="hero-title h2 mb-2">Caiu em um Golpe? Aja nos Primeiros Minutos</h1>
+        <p class="text-secondary">
+            A velocidade da sua reação aumenta muito a chance de bloquear valores e preserva provas essenciais para a investigação policial.
+        </p>
+    </div>
+
+    <!-- Passo 1: M.E.D. do PIX -->
+    <div class="card cyber-card border-danger border-opacity-50 p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-danger fs-6">1</span>
+            <h2 class="h5 fw-bold text-white mb-0">Acione o M.E.D. (Mecanismo Especial de Devolução do PIX)</h2>
+        </div>
+        <p class="text-light opacity-75 small mb-3">
+            Se houve transferência via PIX, entre em contato <strong>imediatamente</strong> com o seu banco pelo aplicativo oficial ou telefone atrás do cartão e solicite a abertura do <strong>M.E.D. por fraude</strong>.
+        </p>
+        <ul class="small text-light opacity-75 mb-0">
+            <li>Peça o <strong>número de protocolo</strong> da contestação.</li>
+            <li>O banco notifica a instituição recebedora para tentar bloquear cautelarmente os valores na conta do golpista (quanto mais rápido, menor a chance de o dinheiro já ter sido sacado).</li>
+            <li>Se você digitou senha, instalou app remoto ou fez reconhecimento facial, solicite também o <strong>bloqueio imediato da conta e dos cartões</strong>.</li>
+            <li>Se o banco criar embaraços, não desista. Verifique se é o caso abrir uma reclamação formal contra a instituição no site <strong>Consumidor.gov.br e no portal do Banco Central do Brasil (BCB)</strong>. Os bancos possuem equipes dedicadas apenas para responder a esses canais sob prazos rigorosos.</li>
+            <li>Caso o banco negue o ressarcimento após o pedido do M.E.D. e as reclamações iniciais, não perca a esperança. Anote todos os números de protocolo, horários das ligações e guarde as respostas negativas. A Justiça brasileira entende que os bancos podem ser responsabilizados se seus sistemas de segurança falharem ao permitir transações que fogem totalmente do seu padrão normal de consumo. Com o Boletim de Ocorrência e esses protocolos em mãos, procure o Procon, o Juizado Especial, a Defensoria Pública ou um advogado de confiança.</li>
+            <li>O sentimento de revolta é compreensível, mas jamais tente fazer justiça com as próprias mãos. Agir com violência ou ameaçar o suposto autor pode transformar você de vítima em réu de um crime grave. Faça o boletim de ocorrência, adote as dicas aqui reunidas e procure ajuda legal.</li>
+        </ul>
+    </div>
+
+    <!-- Passo 2: Preservação de Provas -->
+    <div class="card cyber-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-info text-dark fs-6">2</span>
+            <h2 class="h5 fw-bold text-white mb-0">Preserve todas as provas digitais (não apague nada)</h2>
+        </div>
+        <p class="text-light opacity-75 small mb-3">
+            Nunca exclua conversas, bloqueie antes de coletar os dados ou apague o histórico do navegador. Reúna em uma pasta:
+        </p>
+        <ul class="small text-light opacity-75 mb-0">
+            <li><strong>Comprovantes financeiros completos:</strong> PDF do comprovante do PIX (com o código <em>EndToEnd ID</em>), chave PIX usada, CPF/CNPJ e nome do recebedor.</li>
+            <li><strong>Números e perfis:</strong> Print do perfil do golpista mostrando o <strong>número de telefone completo</strong> (não apenas o nome salvo na agenda) e o endereço URL de perfis em redes sociais.</li>
+            <li><strong>Conversas e áudios:</strong> Exporte a conversa do WhatsApp (<em>Mais ➔ Exportar conversa</em>) e salve prints com data e hora visíveis.</li>
+            <li><strong>Salve o Cabeçalho do E-mail (Header):</strong> Se a fraude iniciou por e-mail, um simples print não é suficiente. Exporte o "cabeçalho original" da mensagem, onde a polícia encontra o IP verdadeiro e os rastros do servidor utilizado pelo criminoso.</li>
+            <li><strong>Sites falsos:</strong> Copie a URL exata da barra do navegador e, se possível, salve uma cópia da página com HTTrack ou no site <a href="https://web.archive.org/save" target="_blank" rel="noopener" class="text-info">Wayback Machine</a> antes que o golpista tire o site do ar.</li>
+            <li><strong>Identificação de Criptoativos (TXID)</strong> Se o golpe envolveu falsos investimentos e envios de Bitcoin ou USDT, salve a "Hash da Transação" (TXID) fornecida pela sua corretora para auxiliar no rastreamento na blockchain.</li>
+            <li><strong>Alerta no Serasa e SPC:</strong> Se você enviou fotos dos seus documentos (RG, CNH, selfie), acesse o portal do Serasa e registre um alerta de documento extraviado/roubado. Isso ajuda a bloquear automaticamente tentativas de empréstimos ou crediários em seu nome.</li>
+        </ul>
+    </div>
+
+    <!-- Passo 3: Boletim de Ocorrência -->
+    <div class="card cyber-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-warning text-dark fs-6">3</span>
+            <h2 class="h5 fw-bold text-white mb-0">Registre o Boletim de Ocorrência (B.O.)</h2>
+        </div>
+        <p class="text-light opacity-75 small mb-3">
+            Com as provas em mãos, registre o B.O. na Delegacia Online da Polícia Civil do seu estado ou presencialmente na delegacia mais próxima.
+        </p>
+        <ul class="small text-light opacity-75 mb-3">
+            <li>Anexe o B.O. na contestação aberta junto ao seu banco para reforçar o pedido de M.E.D.</li>
+            <li>Se o golpe envolveu vazamento de documentos ou contas abertas sem autorização, consulte o <strong>Registrato do Banco Central</strong> para verificar chaves PIX e empréstimos em seu CPF.</li>
+        </ul>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="https://delegaciaonline.sesp.es.gov.br/" target="_blank" rel="noopener" class="btn btn-outline-info btn-sm fw-semibold">🚓 Delegacia Online (ES)</a>
+            <a href="https://www.bcb.gov.br/meubc/registrato" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm fw-semibold">🏛️ Registrato (Banco Central)</a>
+            <button class="btn btn-outline-success btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalCartilha">📥 Baixar Cartilha Completa</button>
+        </div>
+    </div>
+
+    <!-- Passo 4: Contenção -->
+    <div class="card cyber-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-success fs-6">4</span>
+            <h2 class="h5 fw-bold text-white mb-0">Contenção de danos na sua conta e aparelho</h2>
+        </div>
+        <ul class="small text-light opacity-75 mb-0">
+            <li><strong>Se instalou aplicativo de acesso remoto</strong> (AnyDesk, TeamViewer, RustDesk ou APK fora da loja): desconecte o celular da internet imediatamente e faça restauração de fábricam se for o caso, após salvar suas fotos e outros arquivos importantes.</li>
+            <li><strong>Se caiu no golpe do WhatsApp clonado:</strong> avise familiares e amigos por ligação ou redes sociais e envie e-mail para <code>support@whatsapp.com</code> com seu número em formato internacional (<code>+55...</code>) pedindo a desativação temporária e /ou outras medidas cabíveis.</li>
+            <li><strong>Troque senhas repetidas</strong> e ative a verificação em duas etapas no e-mail, Gov.br e redes sociais.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

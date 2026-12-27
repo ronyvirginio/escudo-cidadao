@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Simulador de Golpes por Ligação e Engenharia Social | Escudo Digital Cidadão{% endblock %}
+{% block description %}Treine seus reflexos contra falsas centrais bancárias, falso juiz, clonagem de WhatsApp e engenharia social com 7 cenários reais e sistema de pontuação.{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/simuladores/ligacoes{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="hero-badge">📞 Treinamento Interativo</span>
+        <h1 class="hero-title h2 mb-2">Simulador de Engenharia Social</h1>
+        <p class="text-secondary mb-0">
+            Enfrente 7 situações baseadas em golpes reais e teste sua capacidade de identificar armadilhas sob pressão.
+        </p>
+    </div>
+
+    <div class="card cyber-card p-3 p-md-4">
+        <div class="tab-pane fade {% if not mostrar_analise %}show active{% endif %}" id="quiz" role="tabpanel">
+                <div class="info-banner mb-4">
+                    <h5 class="fw-bold mb-2 text-success">
+                        🎧 A principal arma do crime é a sua própria mente
+                    </h5>
+                    <p class="mb-2 text-light opacity-75">
+                        Hoje, os golpistas raramente usam "hackers" ou vírus complexos para roubar dinheiro. Eles utilizam a <strong class="text-white">Engenharia Social</strong>: técnicas de manipulação psicológica desenhadas para gerar urgência, medo ou ganância, fazendo com que <strong class="text-white">você mesmo</strong> entregue suas senhas, clique em links ou transfira valores.
+                    </p>
+                    <hr class="border-success opacity-25">
+                    <div class="d-flex align-items-center mt-3">
+                        <div class="fs-2 me-3">🚨</div>
+                        <div>
+                            <p class="mb-0 fw-bold text-white">O Seu Desafio (7 Situações Reais):</p>
+                            <p class="mb-0 small text-secondary">
+                                Este simulador interativo recria abordagens criminosas reais por ligação, vídeo e mensagens. Acumule pontos XP, mantenha sua sequência de acertos e descubra qual é o seu nível de proteção digital.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card cyber-card">
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>🛡️ Simulador Prático: Não caia na lábia</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="quiz-stat-pill pill-xp" id="quiz-xp">⭐ 0 XP</span>
+                            <span class="quiz-stat-pill pill-streak" id="quiz-streak">🔥 Sequência: 0</span>
+                            <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill" id="quiz-progresso-texto">Situação 1 de 7</span>
+                        </div>
+                    </div>
+                    <div class="progress rounded-0" style="height: 5px; background: rgba(255,255,255,0.06);">
+                        <div id="quiz-barra" class="progress-bar bg-info" role="progressbar" style="width: 14%; transition: width 0.4s ease;"></div>
+                    </div>
+                    <div class="card-body p-4" id="quiz-container">
+                        <!-- Área das Perguntas -->
+                        <div id="quiz-etapa-ativa">
+                            <div class="mb-3">
+                                <span id="quiz-canal-badge" class="quiz-channel-badge">📞 Ligação Telefônica</span>
+                            </div>
+                            <h5 id="pergunta-texto" class="mb-4 text-start lh-base text-white"></h5>
+                            <div id="botoes-opcoes" class="d-grid gap-2"></div>
+                            <div id="feedback-container" class="mt-4 p-3 rounded-3 d-none"></div>
+                            <div class="text-center">
+                                <button id="btn-proximo" class="btn btn-info fw-bold px-4 mt-3 d-none" onclick="avancarQuiz()">Próxima Situação ➔</button>
+                            </div>
+                        </div>
+
+                        <!-- Tela Final Gamificada -->
+                        <div id="quiz-resultado-final" class="d-none text-center py-3">
+                            <div id="resultado-icone" class="display-3 mb-2">🏆</div>
+                            <span id="resultado-patente" class="rank-badge mb-3">ESCUDO BLINDADO</span>
+                            <h4 id="resultado-titulo" class="fw-bold text-white mb-2"></h4>
+                            <p id="resultado-mensagem" class="text-secondary mx-auto mb-4" style="max-width: 580px;"></p>
+
+                            <div class="row g-3 justify-content-center mb-4">
+                                <div class="col-4 col-md-3">
+                                    <div class="quiz-metric-box">
+                                        <div class="fs-4 fw-bold text-info" id="res-acertos">0/7</div>
+                                        <small class="text-secondary">Acertos</small>
+                                    </div>
+                                </div>
+                                <div class="col-4 col-md-3">
+                                    <div class="quiz-metric-box">
+                                        <div class="fs-4 fw-bold text-warning" id="res-xp">0</div>
+                                        <small class="text-secondary">Pontos XP</small>
+                                    </div>
+                                </div>
+                                <div class="col-4 col-md-3">
+                                    <div class="quiz-metric-box">
+                                        <div class="fs-4 fw-bold text-success" id="res-sequencia">0</div>
+                                        <small class="text-secondary">Maior Sequência</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <button class="btn btn-info fw-bold px-4" onclick="reiniciarQuiz()">🔄 Refazer Treinamento</button>
+                                <button class="btn btn-outline-success fw-bold px-4" onclick="irParaCartilha()">📥 Baixar Cartilha Gratuita</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <!-- (barra de XP/progresso, container da pergunta, botões de resposta e feedback) -->
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

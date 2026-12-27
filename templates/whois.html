@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Verificador de Site Seguro (Consulta WHOIS) | Escudo Digital Cidadão{% endblock %}
+{% block description %}Descubra se um site de compras, leilão ou banco é falso consultando a data de criação do domínio nos registros globais (WHOIS) gratuitamente.{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/ferramentas/whois{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 860px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="hero-badge">🌐 Central OSINT</span>
+        <h1 class="hero-title h2 mb-2">Verificador de Domínios (WHOIS)</h1>
+        <p class="text-secondary">
+            Golpistas criam sites de leilões, lojas e falsos portais do governo que duram poucos dias. Verifique há quanto tempo o endereço existe antes de informar dados ou fazer PIX.
+        </p>
+    </div>
+
+    <div class="card cyber-card p-4 mb-4">
+        <form action="/analise" method="POST">
+            <label for="urlInput" class="form-label fw-semibold text-light">Endereço do site suspeito</label>
+            <div class="input-group input-group-lg">
+                <input id="urlInput" type="text" class="form-control bg-dark text-white border-secondary" name="url" placeholder="Ex: detran-pagamentos.com ou loja-promocao.com.br" value="{{ url_testada or '' }}" required>
+                <button type="submit" class="btn btn-info fw-bold px-4">🔎 Analisar</button>
+            </div>
+            <div class="form-text text-secondary mt-2">
+                Você pode colar o link completo (com <code>https://</code>) ou apenas o nome do domínio.
+            </div>
+        </form>
+
+        {% if alerta %}
+        <div class="alert {{ classe_alerta }} mt-4 mb-0 shadow rounded-4">
+            <strong>Site analisado:</strong> {{ url_testada }}
+            <hr class="my-2">
+            <p class="mb-0 fw-semibold">{{ alerta }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card cyber-card p-4">
+        <h2 class="h5 fw-bold text-info mb-3">Como interpretar o resultado</h2>
+        <div class="row g-3 small text-light opacity-75">
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 h-100">
+                    <strong class="text-danger d-block mb-1">🔴 Menos de 6 meses</strong>
+                    Sinal de alerta máximo para lojas, leilões e sites que se dizem "oficiais" ou "tradicionais".
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 h-100">
+                    <strong class="text-warning d-block mb-1">🟡 Dados ocultos ou erro</strong>
+                    Muitos domínios fraudulentos usam extensões fora do Brasil (<code>.top</code>, <code>.xyz</code>, <code>.vip</code>) ou ocultam registros. Desconfie.
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 h-100">
+                    <strong class="text-success d-block mb-1">🟢 Domínio antigo</strong>
+                    Indica tempo de operação, mas ainda exige checar se o endereço foi digitado corretamente (sem letras trocadas).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
