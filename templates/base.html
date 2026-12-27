@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-68P4DQ0TW6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-68P4DQ0TW6');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="7S3BQMVMtgI4DxZ0rX-8CCIVgOqe3zlmZnczEkjpgEE" />
+
+    <title>{% block title %}Escudo Digital Cidadão — Por Ronieryson Pereira Virginio{% endblock %}</title>
+    <meta name="description" content="{% block description %}Plataforma gratuita de segurança digital e prevenção a golpes criada por Ronieryson Pereira Virginio. Simuladores práticos, verificador WHOIS e cartilha em PDF.{% endblock %}">
+    <meta name="author" content="Ronieryson Pereira Virginio">
+    <link rel="canonical" href="{% block canonical %}https://escudocidadao.com.br/{% endblock %}">
+
+    <!-- Dados Estruturados (SEO / Schema.org) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Escudo Digital Cidadão",
+      "url": "https://escudocidadao.com.br/",
+      "author": {
+        "@type": "Person",
+        "name": "Ronieryson Pereira Virginio",
+        "url": "https://escudocidadao.com.br/sobre",
+        "sameAs": [
+          "https://github.com/ronyvirginio"
+        ]
+      }
+    }
+    </script>
+
+    <!-- Fontes, Bootstrap 5.3 e CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+    <!-- Barra de Navegação Fixa -->
+    <nav class="navbar navbar-expand-lg fixed-top navbar-cyber">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='escudo.jpg') }}" alt="Escudo Digital Cidadão" class="nav-brand-logo">
+                <span>Escudo <span class="text-info">Cidadão</span></span>
+            </a>
+
+            <button class="navbar-toggler border-secondary border-opacity-50" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCyber" aria-controls="navbarCyber" aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarCyber">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Início</a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Simuladores
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-cyber">
+                            <li><a class="dropdown-item" href="{{ url_for('simulador_ligacoes') }}">📞 Treinamento de Ligações</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('simulador_whatsapp') }}">💬 Simulador de WhatsApp</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Ferramentas
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-cyber">
+                            <li><a class="dropdown-item" href="{{ url_for('ferramenta_whois') }}">🌐 Verificador de Site (WHOIS)</a></li>
+                            <li><hr class="dropdown-divider border-secondary border-opacity-25"></li>
+                            <li><span class="dropdown-item-text small text-secondary">🚀 Em breve: IP &amp; CNPJ</span></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('radar') }}">Radar de Golpes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger-emphasis" href="{{ url_for('fui_vitima') }}">🚨 Fui Vítima</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('sobre') }}">Sobre</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex">
+                    <button class="btn btn-info btn-sm fw-bold px-3 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCartilha">
+                        📥 Cartilha PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Específico de Cada Página -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Rodapé Compartilhado -->
+    <footer class="container text-center mt-5 pt-4 pb-5 text-secondary border-top border-secondary border-opacity-25">
+        <small>
+            Plataforma independente e gratuita idealizada e mantida por
+            <a href="{{ url_for('sobre') }}" class="text-light fw-semibold text-decoration-none">Ronieryson Pereira Virginio</a>.<br>
+            Contato para sugestões, dúvidas ou relatos de novos golpes:
+            <a href="mailto:rony.vontade@gmail.com" class="text-info text-decoration-none">rony.vontade@gmail.com</a><br>
+            <a href="https://github.com/ronyvirginio/escudo-cidadao" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-3">
+                💻 Código-fonte no GitHub
+            </a>
+        </small>
+    </footer>
+
+    <!-- Modal LGPD / Download Cartilha (Disponível em Todas as Páginas) -->
+    <div class="modal fade" id="modalCartilha" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cyber-card border-success border-opacity-50">
+                <div class="modal-header bg-success bg-opacity-25 border-bottom border-success border-opacity-25">
+                    <h5 class="modal-title fw-bold text-success">📥 Baixar Cartilha Gratuita (PDF)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning small mb-3">
+                        <strong>Termo de Uso:</strong> Preencha os dados abaixo para liberar o download gratuito. As informações são usadas apenas para métricas de alcance do Escudo Digital Cidadão.
+                    </div>
+                    <form action="/baixar_cartilha" method="POST" onsubmit="setTimeout(() => bootstrap.Modal.getInstance(document.getElementById('modalCartilha')).hide(), 1000);">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-light">Nome Completo</label>
+                            <input type="text" class="form-control" name="nome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-light">E-mail</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-light">Cidade / Estado</label>
+                            <input type="text" class="form-control" name="cidade" placeholder="Ex: Barra de São Francisco - ES" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold btn-lg">Concordar e Fazer Download</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner de Cookies -->
+    <div id="cookieConsent" class="fixed-bottom cookie-bar text-white p-3 d-none shadow-lg" style="z-index: 1050;">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <p class="mb-0 small text-light opacity-75">
+                🛡️ <strong class="text-white">Privacidade:</strong> Utilizamos cookies para métricas anônimas de acesso e melhoria contínua da plataforma.
+            </p>
+            <button class="btn btn-info btn-sm fw-bold px-4" onclick="aceitarCookies()">Entendi</button>
+        </div>
+    </div>
+
+    <!-- Scripts Globais -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/cookies.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

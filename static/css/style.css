@@ -411,3 +411,148 @@ body {
     backdrop-filter: blur(12px);
     border-top: 1px solid rgba(56, 189, 248, 0.3);
 }
+/* ===== NAVBAR FIXA MODERNA ===== */
+.navbar-cyber {
+    background: rgba(11, 17, 32, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.7rem 0;
+}
+
+.nav-brand-logo {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.navbar-cyber .nav-link {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.navbar-cyber .nav-link:hover,
+.navbar-cyber .nav-link.show {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.dropdown-menu-cyber {
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 0.5rem;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown-menu-cyber .dropdown-item {
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.dropdown-menu-cyber .dropdown-item:hover {
+    background: rgba(56, 189, 248, 0.14);
+    color: #ffffff;
+}
+
+.main-content {
+    padding-top: 86px;
+}
+
+/* ===== HERO SEARCH BOX ===== */
+.hero-search-box {
+    max-width: 640px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.12);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-search-box:focus-within {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 35px rgba(56, 189, 248, 0.28);
+}
+
+/* ===== BENTO GRID ===== */
+.bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+}
+
+.bento-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bento-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.bento-glow-blue:hover { border-color: rgba(56, 189, 248, 0.55); }
+.bento-glow-emerald:hover { border-color: rgba(16, 185, 129, 0.55); }
+.bento-glow-red:hover { border-color: rgba(239, 68, 68, 0.55); }
+.bento-glow-amber:hover { border-color: rgba(245, 158, 11, 0.55); }
+
+.bento-span-5 { grid-column: span 5; }
+.bento-span-7 { grid-column: span 7; }
+.bento-span-12 { grid-column: span 12; }
+
+@media (max-width: 991px) {
+    .bento-span-5,
+    .bento-span-7,
+    .bento-span-12 {
+        grid-column: span 12;
+    }
+}
+
+.bento-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    width: fit-content;
+}
+
+.tag-blue { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+.tag-emerald { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.tag-red { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.tag-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+/* Prévia visual do WhatsApp no Bento Card */
+.mini-zap-preview {
+    background: #0b141a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.mini-zap-bubble {
+    background: #202c33;
+    color: #e9edef;
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border-top-left-radius: 0;
+}

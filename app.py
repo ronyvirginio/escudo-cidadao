@@ -41,13 +41,51 @@ def cache_busting_static(endpoint, values):
                 values['v'] = int(os.path.getmtime(caminho_arquivo))
 
 
-@app.route('/')
-def index():
+@app.before_request
+def registrar_acesso():
+    # Ignora arquivos estáticos (CSS, JS, imagens) para não poluir o log do Render
+    if request.path.startswith('/static') or request.path == '/favicon.ico':
+        return
     ip_visitante = request.headers.get('X-Forwarded-For', request.remote_addr)
     metadados = request.headers.get('User-Agent')
     hora_acesso = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    print(f"[NOVO ACESSO] Data: {hora_acesso} | IP Real: {ip_visitante} | Info: {metadados}", flush=True)
+    print(f"[NOVO ACESSO] Rota: {request.path} | Data: {hora_acesso} | IP Real: {ip_visitante} | Info: {metadados}", flush=True)
+
+
+@app.route('/')
+def index():
+    return render_template('home.html')
+
+
+@app.route('/simuladores/ligacoes')
+def simulador_ligacoes():
     return render_template('index.html', mostrar_analise=False)
+
+
+@app.route('/simuladores/whatsapp')
+def simulador_whatsapp():
+    return render_template('index.html', mostrar_analise=False)
+
+
+@app.route('/ferramentas/whois')
+def ferramenta_whois():
+    return render_template('index.html', mostrar_analise=True)
+
+
+@app.route('/fui-vitima')
+def fui_vitima():
+    return render_template('index.html', mostrar_analise=False)
+
+
+@app.route('/radar')
+def radar():
+    return render_template('index.html', mostrar_analise=False)
+
+
+@app.route('/sobre')
+def sobre():
+    return render_template('index.html', mostrar_analise=False)
+
 
 '''@app.route('/robots.txt')
 def robots_txt():
@@ -97,7 +135,7 @@ def analise_site():
         alerta = "ERRO NA ANÁLISE: Não foi possível verificar o registro. Não insira seus dados."
         classe_alerta = "alert-danger"
 
-    return render_template('index.html', alerta=alerta, classe_alerta=classe_alerta, url_testada=url_testada,
+    return render_template('home.html', alerta=alerta, classe_alerta=classe_alerta, url_testada=url_testada,
                            mostrar_analise=True)
 
 

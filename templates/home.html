@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Hero Interativo com Verificação Rápida -->
+    <section class="text-center py-4 py-md-5 mx-auto" style="max-width: 780px;">
+        <span class="hero-badge">🛡️ Inteligência e Prevenção Digital</span>
+        <h1 class="hero-title display-4 mb-3">Blinde sua mente contra golpes digitais</h1>
+        <p class="lead text-secondary mb-4">
+            Treine em simuladores baseados em golpes reais, verifique links suspeitos em segundos e saiba exatamente como agir se cair em uma fraude.
+        </p>
+
+        <!-- Barra de Verificação WHOIS Direto no Topo -->
+        <form action="/analise" method="POST" class="hero-search-box mx-auto">
+            <div class="input-group input-group-lg">
+                <input type="text" class="form-control border-0 bg-transparent text-white shadow-none" name="url" placeholder="Cole um link suspeito (ex: detran-pagamentos.com)" required>
+                <button type="submit" class="btn btn-info fw-bold px-4 rounded-3">🔎 Verificar</button>
+            </div>
+        </form>
+        <small class="text-secondary d-block mt-2">Consulta gratuita nos registros globais (WHOIS) para checar a idade do domínio.</small>
+
+        {% if alerta %}
+        <div class="alert {{ classe_alerta }} mt-4 text-start shadow rounded-4">
+            <strong>Site analisado:</strong> {{ url_testada }}
+            <hr class="my-2">
+            <p class="mb-0 fw-semibold">{{ alerta }}</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Bento Grid Principal -->
+    <section class="bento-grid mt-3">
+
+        <!-- Card 1: Simulador de Ligações (Destaque Principal) -->
+        <a href="{{ url_for('simulador_ligacoes') }}" class="bento-card bento-span-7 bento-glow-blue text-decoration-none">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bento-tag tag-blue">📞 Treinamento Interativo</span>
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">7 cenários reais</span>
+            </div>
+            <h2 class="h4 fw-bold text-white mb-2">Simulador de Engenharia Social</h2>
+            <p class="text-secondary mb-4">
+                Enfrente falsas centrais bancárias, falso juiz em videochamada, clonagem de WhatsApp e comandos guiados. Ganhe XP e descubra sua patente de defesa.
+            </p>
+            <div class="mt-auto d-flex align-items-center justify-content-between">
+                <span class="text-info fw-semibold small">Iniciar treinamento agora ➔</span>
+                <span class="fs-2 opacity-75">🛡️</span>
+            </div>
+        </a>
+
+        <!-- Card 2: Simulador de WhatsApp -->
+        <a href="{{ url_for('simulador_whatsapp') }}" class="bento-card bento-span-5 bento-glow-emerald text-decoration-none">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bento-tag tag-emerald">💬 Chat Realista</span>
+                <span class="small text-success fw-semibold">● Online</span>
+            </div>
+            <h2 class="h4 fw-bold text-white mb-2">Simulador de WhatsApp</h2>
+            <div class="mini-zap-preview mb-3">
+                <div class="mini-zap-bubble">
+                    "O juiz assinou seu alvará de R$ 85.000! Só falta pagar a guia via PIX hoje..."
+                </div>
+            </div>
+            <p class="text-secondary small mb-3">
+                Converse com um bot treinado no roteiro do Golpe do Falso Advogado e veja como ele tenta pressionar você.
+            </p>
+            <span class="mt-auto text-success fw-semibold small">Testar conversa ➔</span>
+        </a>
+
+        <!-- Card 3: Protocolo de Emergência (Fui Vítima) -->
+        <a href="{{ url_for('fui_vitima') }}" class="bento-card bento-span-5 bento-glow-red text-decoration-none">
+            <div class="mb-3">
+                <span class="bento-tag tag-red">🚨 Ação Imediata</span>
+            </div>
+            <h2 class="h4 fw-bold text-white mb-2">Caiu em um Golpe?</h2>
+            <p class="text-secondary small mb-3">
+                Protocolo passo a passo: como acionar o <strong>M.E.D. do PIX</strong> no primeiro minuto, preservar provas digitais (prints, cabeçalho de e-mail, Wayback Machine) e registrar B.O. online.
+            </p>
+            <span class="mt-auto text-danger fw-semibold small">Abrir protocolo de emergência ➔</span>
+        </a>
+
+        <!-- Card 4: Radar de Golpes & Casos Reais -->
+        <a href="{{ url_for('radar') }}" class="bento-card bento-span-7 bento-glow-amber text-decoration-none">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="bento-tag tag-amber">📡 Radar de Golpes</span>
+                <span class="small text-warning">Estudos &amp; Casos Reais</span>
+            </div>
+            <h2 class="h4 fw-bold text-white mb-2">Análises Técnicas e Novos Golpes</h2>
+            <p class="text-secondary small mb-3">
+                Artigos diretos explicando como operam fraudes atuais — Spoofing de número bancário, falsos leilões, biometria facial e engenharia social guiada.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="scam-badge py-1 px-2 small">#Spoofing</span>
+                <span class="scam-badge py-1 px-2 small">#FalsoAdvogado</span>
+                <span class="scam-badge py-1 px-2 small">#MED-PIX</span>
+                <span class="scam-badge py-1 px-2 small">#LeilãoFalso</span>
+            </div>
+            <span class="mt-auto text-warning fw-semibold small">Explorar estudos e casos ➔</span>
+        </a>
+
+        <!-- Card 5: Central OSINT (Largura Total) -->
+        <div class="bento-card bento-span-12">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="bento-tag tag-blue mb-2">🔍 Central OSINT &amp; Ferramentas</span>
+                    <h2 class="h5 fw-bold text-white mb-1">Verificadores Gratuitos para o Cidadão</h2>
+                    <p class="text-secondary small mb-0">
+                        Use nossa ferramenta de análise de domínio (WHOIS) para detectar sites recém-criados. Em breve: checagem de reputação de IP e consulta de CNPJ para evitar lojas falsas.
+                    </p>
+                </div>
+                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="{{ url_for('ferramenta_whois') }}" class="btn btn-outline-info btn-sm fw-bold px-3 py-2">🌐 Abrir WHOIS</a>
+                    <button class="btn btn-outline-success btn-sm fw-bold px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalCartilha">📥 Cartilha PDF</button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Faixa de Impacto (Dados Reais) -->
+    <section class="mt-5">
+        <div class="row g-3 text-center">
+            <div class="col-md-4">
+                <div class="cyber-card p-3 h-100">
+                    <div class="fs-2 fw-bold text-danger">45 Mi</div>
+                    <div class="small fw-semibold text-white">Brasileiros alvo de golpes online</div>
+                    <a href="https://noticias.r7.com/jr-24h/boletim-jr-24h/video/pesquisa-aponta-que-45-milhoes-de-brasileiros-ja-sofreram-tentativas-de-golpe-online-01092026/" target="_blank" rel="noopener" class="small text-info text-decoration-none">Fonte: R7</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cyber-card p-3 h-100">
+                    <div class="fs-2 fw-bold text-danger">258 / hora</div>
+                    <div class="small fw-semibold text-white">Golpes registrados no Brasil</div>
+                    <a href="https://www1.folha.uol.com.br/cotidiano/2026/07/brasileiros-sofreram-258-golpes-por-hora-em-2025-crime-quintuplicou-desde-2018.shtml" target="_blank" rel="noopener" class="small text-info text-decoration-none">Fonte: Folha</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cyber-card p-3 h-100">
+                    <div class="fs-2 fw-bold text-danger">4 / min</div>
+                    <div class="small fw-semibold text-white">Ocorrências por minuto no país</div>
+                    <a href="https://g1.globo.com/politica/noticia/2026/07/23/golpes-registrados-por-minuto-anuario-seguranca-publica.ghtml" target="_blank" rel="noopener" class="small text-info text-decoration-none">Fonte: G1</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
