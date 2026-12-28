@@ -206,7 +206,11 @@ def ferramenta_ip():
     ip_digitado = ''
 
     if request.method == 'POST':
-        ip_digitado = request.form.get('ip', '').strip()
+        if request.form.get('acao') == 'meu_ip':
+            ip_bruto = request.headers.get('X-Forwarded-For', request.remote_addr) or ''
+            ip_digitado = ip_bruto.split(',')[0].strip()
+        else:
+            ip_digitado = request.form.get('ip', '').strip()
 
         try:
             ip_obj = ipaddress.ip_address(ip_digitado)
