@@ -79,11 +79,12 @@
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Ferramentas
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-cyber">
-                            <li><a class="dropdown-item" href="{{ url_for('ferramenta_whois') }}">🌐 Verificador de Site (WHOIS)</a></li>
-                            <li><hr class="dropdown-divider border-secondary border-opacity-25"></li>
-                            <li><span class="dropdown-item-text small text-secondary">🚀 Em breve: IP &amp; CNPJ</span></li>
-                        </ul>
+                       <ul class="dropdown-menu dropdown-menu-cyber">
+                        <li><a class="dropdown-item" href="{{ url_for('ferramenta_whois') }}">🌐 Verificador de Site (WHOIS)</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('ferramenta_cnpj') }}">🏢 Verificador de CNPJ</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('ferramenta_ip') }}">🛰️ Analisador de IP</a></li>
+                       </ul>
+
                     </li>
 
                     <li class="nav-item">

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Consultar CNPJ de Loja ou Empresa (Prevenção a Golpes) | Escudo Digital Cidadão{% endblock %}
+{% block description %}Consulte gratuitamente o CNPJ de lojas virtuais e empresas antes de fazer PIX. Veja situação cadastral, data de abertura e atividade principal (CNAE).{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/ferramentas/cnpj{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 860px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="hero-badge">🏢 Central OSINT</span>
+        <h1 class="hero-title h2 mb-2">Verificador de CNPJ</h1>
+        <p class="text-secondary">
+            Antes de comprar em uma loja desconhecida ou pagar um boleto, confira se o CNPJ está ativo, há quanto tempo existe e se a atividade registrada bate com o produto vendido. Lembre-se também de procurar pela empresa em sites como Reclameaqui, outros clientes, avaliações do google e outros meios de análise.
+        </p>
+    </div>
+
+    <div class="card cyber-card p-4 mb-4">
+        <form action="{{ url_for('ferramenta_cnpj') }}" method="POST">
+            <label for="cnpjInput" class="form-label fw-semibold text-light">Número do CNPJ</label>
+            <div class="input-group input-group-lg">
+                <input id="cnpjInput" type="text" class="form-control bg-dark text-white border-secondary" name="cnpj" placeholder="00.000.000/0001-00" value="{{ cnpj_digitado }}" required>
+                <button type="submit" class="btn btn-info fw-bold px-4">🔎 Consultar</button>
+            </div>
+            <div class="form-text text-secondary mt-2">
+                Você pode digitar com ou sem pontos, barras e traços.
+            </div>
+        </form>
+
+        {% if alerta %}
+        <div class="alert {{ classe_alerta }} mt-4 mb-0 shadow rounded-4 fw-semibold">
+            {{ alerta }}
+        </div>
+        {% endif %}
+
+        {% if dados %}
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">Razão Social</span>
+                        <strong class="text-white">{{ dados.razao_social }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">Nome Fantasia</span>
+                        <strong class="text-white">{{ dados.nome_fantasia }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">CNPJ</span>
+                        <strong class="text-info">{{ dados.cnpj }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">Situação Cadastral</span>
+                        <strong class="text-white">{{ dados.situacao }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">Data de Abertura</span>
+                        <strong class="text-white">{{ dados.data_abertura }}</strong>
+                        {% if dados.dias_abertura is not none %}
+                        <span class="text-secondary d-block">({{ dados.dias_abertura }} dias)</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">Atividade Principal (CNAE)</span>
+                        <strong class="text-white">{{ dados.cnae }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <span class="text-secondary d-block">Município / Capital Social</span>
+                        <strong class="text-white d-block">{{ dados.cidade_uf }}</strong>
+                        <span class="text-secondary">{{ dados.capital }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card cyber-card p-4">
+        <h2 class="h5 fw-bold text-info mb-2">⚠️ Atenção ao golpe do CNPJ clonado</h2>
+        <p class="small text-light opacity-75 mb-0">
+            Um CNPJ <strong>ATIVO</strong> não garante sozinho que a loja seja verdadeira. Golpistas costumam copiar o CNPJ de pequenas empresas reais no rodapé de sites falsos. Se o site vende celulares ou leilões de veículos, mas a <strong>Atividade Principal (CNAE)</strong> acima for de padaria, salão de beleza ou oficina, já é outro motivo para desconfiar.
+        </p>
+    </div>
+</div>
+{% endblock %}

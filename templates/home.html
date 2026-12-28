@@ -100,19 +100,22 @@
         <!-- Card 5: Central OSINT (Largura Total) -->
         <div class="bento-card bento-span-12">
             <div class="row align-items-center g-3">
-                <div class="col-lg-8">
+                <div class="col-lg-7">
                     <span class="bento-tag tag-blue mb-2">🔍 Central OSINT &amp; Ferramentas</span>
                     <h2 class="h5 fw-bold text-white mb-1">Verificadores Gratuitos para o Cidadão</h2>
                     <p class="text-secondary small mb-0">
-                        Use nossa ferramenta de análise de domínio (WHOIS) para detectar sites recém-criados. Em breve: checagem de reputação de IP e consulta de CNPJ para evitar lojas falsas.
+                        Consulte a idade de sites suspeitos (WHOIS), verifique se o CNPJ de uma loja é real e analise endereços IP em segundos.
                     </p>
                 </div>
-                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-                    <a href="{{ url_for('ferramenta_whois') }}" class="btn btn-outline-info btn-sm fw-bold px-3 py-2">🌐 Abrir WHOIS</a>
-                    <button class="btn btn-outline-success btn-sm fw-bold px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalCartilha">📥 Cartilha PDF</button>
+                <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="{{ url_for('ferramenta_whois') }}" class="btn btn-outline-info btn-sm fw-bold px-3 py-2">🌐 WHOIS</a>
+                    <a href="{{ url_for('ferramenta_cnpj') }}" class="btn btn-outline-info btn-sm fw-bold px-3 py-2">🏢 CNPJ</a>
+                    <a href="{{ url_for('ferramenta_ip') }}" class="btn btn-outline-info btn-sm fw-bold px-3 py-2">🛰️ IP</a>
+                    <button class="btn btn-outline-success btn-sm fw-bold px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalCartilha">📥 Cartilha</button>
                 </div>
             </div>
         </div>
+
 
     </section>
 
