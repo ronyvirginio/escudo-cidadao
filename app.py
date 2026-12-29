@@ -11,6 +11,8 @@ import ipaddress
 import requests
 import time
 from collections import OrderedDict
+from urllib.parse import urlparse
+
 
 
 app = Flask(__name__)
@@ -110,7 +112,17 @@ class CacheMemoria:
 
 cache_cnpj = CacheMemoria(max_itens=200, ttl_segundos=86400)  # 24 horas
 cache_ip = CacheMemoria(max_itens=300, ttl_segundos=21600)    # 6 horas
+cache_whois = CacheMemoria(max_itens=300, ttl_segundos=86400)  # 24 horas
 
+
+def normalizar_dominio(url_bruta):
+    texto = (url_bruta or '').strip().lower()
+    if not texto.startswith(('http://', 'https://')):
+        texto = 'http://' + texto
+    dominio = urlparse(texto).hostname or ''
+    if dominio.startswith('www.'):
+        dominio = dominio[4:]
+    return dominio
 
 @app.url_defaults
 def cache_busting_static(endpoint, values):
@@ -400,47 +412,63 @@ def robots_txt():
 
 
 @app.route('/analise', methods=['POST'])
+@app.route('/analise', methods=['POST'])
 def analise_site():
-    url_testada = request.form.get('url').lower()
-    alerta = ""
-    classe_alerta = ""
+    url_digitada = request.form.get('url', '').strip()
+    dominio = normalizar_dominio(url_digitada)
 
-    if not url_testada.startswith(('http://', 'https://')):
-        url_testada = 'http://' + url_testada
+    if not dominio or '.' not in dominio:
+        return render_template(
+            'whois.html',
+            alerta="⚠️ Endereço inválido. Digite um domínio válido (ex: loja-exemplo.com.br).",
+            classe_alerta="alert-warning",
+            url_testada=url_digitada,
+            mostrar_analise=True
+        )
 
-    dominio = urlparse(url_testada).netloc
+    em_cache = cache_whois.get(dominio)
+    if em_cache:
+        alerta, classe_alerta = em_cache
+        print(f"[CACHE HIT] WHOIS: {dominio}", flush=True)
+    else:
+        try:
+            dados_dominio = whois.whois(dominio)
+            data_criacao = dados_dominio.creation_date
 
-    if dominio.startswith('www.'):
-        dominio = dominio[4:]
-    try:
-        dados_dominio = whois.whois(dominio)
-        data_criacao = dados_dominio.creation_date
+            if isinstance(data_criacao, list):
+                data_criacao = data_criacao[0]
 
-        if type(data_criacao) == list:
-            data_criacao = data_criacao[0]
-
-        if not data_criacao:
-            alerta = "ALERTA VERMELHO: Domínio oculto ou não registrado. Risco extremo."
-            classe_alerta = "alert-danger"
-        else:
-            data_criacao = data_criacao.replace(tzinfo=None)
-            idade_dias = (datetime.now() - data_criacao).days
-            if idade_dias < 180:
-                alerta = f"PERIGO DETECTADO: Site criado há apenas {idade_dias} dias. Altíssima chance de fraude!"
+            if not data_criacao:
+                alerta = "ALERTA VERMELHO: Domínio oculto ou não registrado. Risco extremo."
                 classe_alerta = "alert-danger"
-            elif idade_dias < 365:
-                alerta = f"ATENÇÃO: Site com menos de 1 ano ({idade_dias} dias). Desconfie."
-                classe_alerta = "alert-warning"
             else:
-                alerta = f"PARECE ESTABELECIDO: Criado há {idade_dias} dias. Ainda assim, confira os dados antes de pagar."
-                classe_alerta = "alert-success"
-    except Exception as e:
-        print(f"Erro real do WHOIS: {e}")  # Isso vai mostrar o erro no terminal escuro
-        alerta = "ERRO NA ANÁLISE: Não foi possível verificar o registro. Não insira seus dados."
-        classe_alerta = "alert-danger"
+                data_criacao = data_criacao.replace(tzinfo=None)
+                idade_dias = (datetime.now() - data_criacao).days
+                if idade_dias < 180:
+                    alerta = f"PERIGO DETECTADO: Site criado há apenas {idade_dias} dias. Altíssima chance de fraude!"
+                    classe_alerta = "alert-danger"
+                elif idade_dias < 365:
+                    alerta = f"ATENÇÃO: Site com menos de 1 ano ({idade_dias} dias). Desconfie."
+                    classe_alerta = "alert-warning"
+                else:
+                    alerta = f"PARECE ESTABELECIDO: Criado há {idade_dias} dias. Ainda assim, confira os dados antes de pagar."
+                    classe_alerta = "alert-success"
 
-    return render_template('whois.html', alerta=alerta, classe_alerta=classe_alerta, url_testada=url_testada,
-                           mostrar_analise=True)
+            cache_whois.set(dominio, (alerta, classe_alerta))
+            print(f"[WHOIS CALL] Domínio: {dominio}", flush=True)
+
+        except Exception as e:
+            print(f"Erro real do WHOIS: {e}", flush=True)
+            alerta = "ERRO NA ANÁLISE: Não foi possível verificar o registro. Não insira seus dados."
+            classe_alerta = "alert-danger"
+
+    return render_template(
+        'whois.html',
+        alerta=alerta,
+        classe_alerta=classe_alerta,
+        url_testada=dominio,
+        mostrar_analise=True
+    )
 
 
 @app.route('/baixar_cartilha', methods=['POST'])
