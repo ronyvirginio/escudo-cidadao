@@ -9,6 +9,8 @@ import markdown
 import re
 import ipaddress
 import requests
+import time
+from collections import OrderedDict
 
 
 app = Flask(__name__)
@@ -79,6 +81,37 @@ def listar_artigos():
     artigos.sort(key=lambda item: item['date'], reverse=True)
     return artigos
 
+class CacheMemoria:
+    def __init__(self, max_itens=200, ttl_segundos=21600):
+        self.max_itens = max_itens
+        self.ttl = ttl_segundos
+        self._dados = OrderedDict()
+
+    def get(self, chave):
+        item = self._dados.get(chave)
+        if not item:
+            return None
+        valor, expira_em = item
+        if time.time() > expira_em:
+            self._dados.pop(chave, None)
+            return None
+        # Marca como usado recentemente (LRU)
+        self._dados.move_to_end(chave)
+        return valor
+
+    def set(self, chave, valor):
+        if chave in self._dados:
+            self._dados.move_to_end(chave)
+        self._dados[chave] = (valor, time.time() + self.ttl)
+        # Remove o item mais antigo se passar do limite de memória
+        if len(self._dados) > self.max_itens:
+            self._dados.popitem(last=False)
+
+
+cache_cnpj = CacheMemoria(max_itens=200, ttl_segundos=86400)  # 24 horas
+cache_ip = CacheMemoria(max_itens=300, ttl_segundos=21600)    # 6 horas
+
+
 @app.url_defaults
 def cache_busting_static(endpoint, values):
     if endpoint == 'static':
@@ -134,60 +167,67 @@ def ferramenta_cnpj():
             alerta = "CNPJ inválido. Digite exatamente os 14 números (com ou sem pontuação)."
             classe_alerta = "alert-warning"
         else:
-            try:
-                resp = requests.get(
-                    f"https://brasilapi.com.br/api/cnpj/v1/{cnpj_limpo}",
-                    headers={'User-Agent': 'EscudoDigitalCidadao/1.0'},
-                    timeout=6
-                )
+            em_cache = cache_cnpj.get(cnpj_limpo)
+            if em_cache:
+                dados, alerta, classe_alerta = em_cache
+                print(f"[CACHE HIT] CNPJ: {cnpj_limpo}", flush=True)
+            else:
+                try:
+                    resp = requests.get(
+                        f"https://brasilapi.com.br/api/cnpj/v1/{cnpj_limpo}",
+                        headers={'User-Agent': 'EscudoDigitalCidadao/1.0'},
+                        timeout=6
+                    )
 
-                if resp.status_code == 200:
-                    bruto = resp.json()
-                    situacao = bruto.get('descricao_situacao_cadastral') or 'NÃO INFORMADA'
-                    data_abertura = bruto.get('data_inicio_atividade') or ''
-                    capital = bruto.get('capital_social') or 0
+                    if resp.status_code == 200:
+                        bruto = resp.json()
+                        situacao = bruto.get('descricao_situacao_cadastral') or 'NÃO INFORMADA'
+                        data_abertura = bruto.get('data_inicio_atividade') or ''
+                        capital = bruto.get('capital_social') or 0
 
-                    dias_abertura = None
-                    data_formatada = 'Não informada'
-                    if data_abertura:
-                        try:
-                            dt = datetime.strptime(data_abertura, '%Y-%m-%d')
-                            dias_abertura = (datetime.now() - dt).days
-                            data_formatada = dt.strftime('%d/%m/%Y')
-                        except ValueError:
-                            data_formatada = data_abertura
+                        dias_abertura = None
+                        data_formatada = 'Não informada'
+                        if data_abertura:
+                            try:
+                                dt = datetime.strptime(data_abertura, '%Y-%m-%d')
+                                dias_abertura = (datetime.now() - dt).days
+                                data_formatada = dt.strftime('%d/%m/%Y')
+                            except ValueError:
+                                data_formatada = data_abertura
 
                     # Classificação de risco para o cidadão
-                    if situacao.upper() != 'ATIVA':
-                        alerta = f"🔴 ALERTA MÁXIMO: Este CNPJ consta como {situacao.upper()} na Receita Federal. Não realize pagamentos."
-                        classe_alerta = "alert-danger"
-                    elif dias_abertura is not None and dias_abertura < 180:
-                        alerta = f"🟡 ATENÇÃO: Empresa aberta há apenas {dias_abertura} dias. Desconfie se o site disser ser 'tradicional' ou oferecer descontos irreais."
-                        classe_alerta = "alert-warning"
-                    else:
-                        alerta = "🟢 CNPJ ATIVO na Receita Federal. Ainda assim, confira abaixo se a atividade principal (CNAE) bate com o que a loja está vendendo."
-                        classe_alerta = "alert-success"
+                        if situacao.upper() != 'ATIVA':
+                            alerta = f"🔴 ALERTA MÁXIMO: Este CNPJ consta como {situacao.upper()} na Receita Federal. Não realize pagamentos."
+                            classe_alerta = "alert-danger"
+                        elif dias_abertura is not None and dias_abertura < 180:
+                            alerta = f"🟡 ATENÇÃO: Empresa aberta há apenas {dias_abertura} dias. Desconfie se o site disser ser 'tradicional' ou oferecer descontos irreais."
+                            classe_alerta = "alert-warning"
+                        else:
+                            alerta = "🟢 CNPJ ATIVO na Receita Federal. Ainda assim, confira abaixo se a atividade principal (CNAE) bate com o que a loja está vendendo."
+                            classe_alerta = "alert-success"
 
-                    dados = {
-                        'cnpj': f"{cnpj_limpo[:2]}.{cnpj_limpo[2:5]}.{cnpj_limpo[5:8]}/{cnpj_limpo[8:12]}-{cnpj_limpo[12:]}",
-                        'razao_social': bruto.get('razao_social') or 'Não informada',
-                        'nome_fantasia': bruto.get('nome_fantasia') or 'Não possui',
-                        'situacao': situacao,
-                        'data_abertura': data_formatada,
-                        'dias_abertura': dias_abertura,
-                        'cnae': bruto.get('cnae_fiscal_descricao') or 'Não informada',
-                        'cidade_uf': f"{bruto.get('municipio', '')} - {bruto.get('uf', '')}".strip(' -'),
-                        'capital': f"R$ {capital:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.'),
-                    }
-                elif resp.status_code == 404:
-                    alerta = "🔴 CNPJ não encontrado na base da Receita Federal. Pode ser um número inventado."
-                    classe_alerta = "alert-danger"
-                else:
-                    alerta = "⚠️ A base de consulta está temporariamente indisponível. Tente novamente em alguns instantes."
+                        dados = {
+                            'cnpj': f"{cnpj_limpo[:2]}.{cnpj_limpo[2:5]}.{cnpj_limpo[5:8]}/{cnpj_limpo[8:12]}-{cnpj_limpo[12:]}",
+                            'razao_social': bruto.get('razao_social') or 'Não informada',
+                            'nome_fantasia': bruto.get('nome_fantasia') or 'Não possui',
+                            'situacao': situacao,
+                            'data_abertura': data_formatada,
+                            'dias_abertura': dias_abertura,
+                            'cnae': bruto.get('cnae_fiscal_descricao') or 'Não informada',
+                            'cidade_uf': f"{bruto.get('municipio', '')} - {bruto.get('uf', '')}".strip(' -'),
+                            'capital': f"R$ {capital:,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.'),
+                        }
+                        cache_cnpj.set(cnpj_limpo, (dados, alerta, classe_alerta))
+                        print(f"[API CALL] CNPJ: {cnpj_limpo}", flush=True)
+                    elif resp.status_code == 404:
+                        alerta = "🔴 CNPJ não encontrado na base da Receita Federal. Pode ser um número inventado."
+                        classe_alerta = "alert-danger"
+                    else:
+                        alerta = "⚠️ A base de consulta está temporariamente indisponível. Tente novamente em alguns instantes."
+                        classe_alerta = "alert-warning"
+                except requests.RequestException:
+                    alerta = "⚠️ Tempo esgotado ao consultar a Receita Federal. Tente novamente."
                     classe_alerta = "alert-warning"
-            except requests.RequestException:
-                alerta = "⚠️ Tempo esgotado ao consultar a Receita Federal. Tente novamente."
-                classe_alerta = "alert-warning"
 
     return render_template(
         'cnpj.html',
@@ -218,44 +258,54 @@ def ferramenta_ip():
                 alerta = "🟡 Este é um IP privado ou local (rede interna/roteador) e não pode ser rastreado na internet pública."
                 classe_alerta = "alert-warning"
             else:
-                resp = requests.get(
-                    f"http://ip-api.com/json/{ip_obj}",
-                    params={
-                        'fields': 'status,message,country,regionName,city,isp,org,as,proxy,hosting,query',
-                        'lang': 'pt-BR'
-                    },
-                    timeout=5
-                )
-                bruto = resp.json()
+                chave_ip = str(ip_obj)
+                em_cache = cache_ip.get(chave_ip)
 
-                if bruto.get('status') == 'success':
-                    eh_proxy = bruto.get('proxy', False)
-                    eh_hosting = bruto.get('hosting', False)
-
-                    if eh_proxy:
-                        alerta = "🔴 ATENÇÃO: Este IP está identificado como Proxy, VPN ou nó Tor — frequentemente usado para ocultar a localização real."
-                        classe_alerta = "alert-danger"
-                    elif eh_hosting:
-                        alerta = "🟡 INFRAESTRUTURA DE SERVIDOR: Este IP pertence a um datacenter/provedor de nuvem (não é internet residencial)."
-                        classe_alerta = "alert-warning"
-                    else:
-                        alerta = "🟢 IP público identificado. A localização abaixo indica a região do provedor de internet (não o endereço físico exato)."
-                        classe_alerta = "alert-info"
-
-                    dados = {
-                        'ip': bruto.get('query'),
-                        'pais': bruto.get('country') or 'Não informado',
-                        'regiao': bruto.get('regionName') or 'Não informada',
-                        'cidade': bruto.get('city') or 'Não informada',
-                        'isp': bruto.get('isp') or 'Não informado',
-                        'org': bruto.get('org') or 'Não informada',
-                        'asn': bruto.get('as') or 'Não informado',
-                        'proxy': eh_proxy,
-                        'hosting': eh_hosting,
-                    }
+                if em_cache:
+                    dados, alerta, classe_alerta = em_cache
+                    print(f"[CACHE HIT] IP: {chave_ip}", flush=True)
                 else:
-                    alerta = "⚠️ Não foi possível obter dados para este endereço IP."
-                    classe_alerta = "alert-warning"
+                    resp = requests.get(
+                        f"http://ip-api.com/json/{chave_ip}",
+                        params={
+                            'fields': 'status,message,country,regionName,city,isp,org,as,proxy,hosting,query',
+                            'lang': 'pt-BR'
+                        },
+                        timeout=5
+                    )
+                    bruto = resp.json()
+
+                    if bruto.get('status') == 'success':
+                        eh_proxy = bruto.get('proxy', False)
+                        eh_hosting = bruto.get('hosting', False)
+
+                        if eh_proxy:
+                            alerta = "🔴 ATENÇÃO: Este IP está identificado como Proxy, VPN ou nó Tor — frequentemente usado para ocultar a localização real."
+                            classe_alerta = "alert-danger"
+                        elif eh_hosting:
+                            alerta = "🟡 INFRAESTRUTURA DE SERVIDOR: Este IP pertence a um datacenter/provedor de nuvem (não é internet residencial)."
+                            classe_alerta = "alert-warning"
+                        else:
+                            alerta = "🟢 IP público identificado. A localização abaixo indica a região do provedor de internet (não o endereço físico exato)."
+                            classe_alerta = "alert-info"
+
+                        dados = {
+                            'ip': bruto.get('query'),
+                            'pais': bruto.get('country') or 'Não informado',
+                            'regiao': bruto.get('regionName') or 'Não informada',
+                            'cidade': bruto.get('city') or 'Não informada',
+                            'isp': bruto.get('isp') or 'Não informado',
+                            'org': bruto.get('org') or 'Não informado',
+                            'asn': bruto.get('as') or 'Não informado',
+                            'proxy': eh_proxy,
+                            'hosting': eh_hosting,
+                        }
+
+                        cache_ip.set(chave_ip, (dados, alerta, classe_alerta))
+                        print(f"[API CALL] IP: {chave_ip}", flush=True)
+                    else:
+                        alerta = "⚠️ Não foi possível obter dados para este endereço IP."
+                        classe_alerta = "alert-warning"
         except ValueError:
             alerta = "IP inválido. Informe um IPv4 (ex: 8.8.8.8) ou IPv6 válido."
             classe_alerta = "alert-warning"
@@ -270,7 +320,6 @@ def ferramenta_ip():
         classe_alerta=classe_alerta,
         ip_digitado=ip_digitado
     )
-
 
 @app.route('/fui-vitima')
 def fui_vitima():
