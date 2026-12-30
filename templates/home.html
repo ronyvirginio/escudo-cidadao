@@ -119,6 +119,41 @@
 
     </section>
 
+    <!-- Últimos Artigos do Radar de Golpes (Automático via Markdown) -->
+    {% if ultimos_artigos %}
+    <section class="mt-5">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-3">
+            <div>
+                <span class="bento-tag tag-amber mb-2">📡 Atualizações do Radar</span>
+                <h2 class="h4 fw-bold text-white mb-0">Últimos Estudos e Casos Reais</h2>
+            </div>
+            <a href="{{ url_for('radar') }}" class="text-warning small fw-semibold text-decoration-none">
+                Ver todos no Radar ➔
+            </a>
+        </div>
+
+        <div class="row g-3">
+            {% for artigo in ultimos_artigos %}
+            <div class="col-md-4">
+                <a href="{{ url_for('ver_artigo', slug=artigo.slug) }}" class="bento-card bento-glow-amber text-decoration-none h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <span class="bento-tag tag-amber">{{ artigo.category }}</span>
+                        <span class="small text-secondary">{{ artigo.read_time }}</span>
+                    </div>
+                    <h3 class="h6 fw-bold text-white mb-2">{{ artigo.title }}</h3>
+                    <p class="text-secondary small mb-3">{{ artigo.description }}</p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                        <span class="small text-secondary">{{ artigo.date }}</span>
+                        <span class="text-warning fw-semibold small">Ler ➔</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+
     <!-- Faixa de Impacto (Dados Reais) -->
     <section class="mt-5">
         <div class="row g-3 text-center">

@@ -147,8 +147,8 @@ def registrar_acesso():
 
 @app.route('/')
 def index():
-    return render_template('home.html')
-
+    ultimos_artigos = listar_artigos()[:3]
+    return render_template('home.html', ultimos_artigos=ultimos_artigos)
 
 @app.route('/simuladores/ligacoes')
 def simulador_ligacoes():
