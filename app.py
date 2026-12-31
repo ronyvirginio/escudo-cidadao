@@ -514,6 +514,8 @@ def sitemap():
         ('/sobre', '0.8', 'monthly'),
         ('/ferramentas/cnpj', '0.9', 'monthly'),
         ('/ferramentas/ip', '0.9', 'monthly'),
+        ('/contato',),
+        ('/politica-de-privacidade')
 
     ]
 
