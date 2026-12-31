@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Radar de Golpes e Estudos Técnicos | Escudo Digital Cidadão{% endblock %}
-{% block description %}Análises práticas de golpes reais, novas fraudes digitais, spoofing, engenharia social e guias de prevenção atualizados por Ronieryson Pereira Virginio.{% endblock %}
+{% block description %}Pesquise análises práticas de golpes reais, novas fraudes digitais, spoofing, falsos leilões, engenharia social e guias de prevenção atualizados.{% endblock %}
 {% block canonical %}https://escudocidadao.com.br/radar{% endblock %}
 
 {% block content %}
@@ -10,14 +10,69 @@
         <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
     </div>
 
-    <div class="text-center mb-5">
+    <div class="text-center mb-4">
         <span class="bento-tag tag-amber mb-2">📡 Radar de Golpes</span>
         <h1 class="hero-title h2 mb-2">Casos Reais e Análises Técnicas</h1>
         <p class="text-secondary mx-auto" style="max-width: 680px;">
-            Estudos objetivos sobre como operam os golpes mais recentes no Brasil e o que fazer para identificar cada armadilha antes do prejuízo.
+            Pesquise por tipo de golpe, palavra-chave ou técnica utilizada pelos criminosos no acervo de <strong>{{ total_acervo }}</strong> estudos publicados.
         </p>
     </div>
 
+    <!-- Barra de Pesquisa e Filtros por Categoria -->
+    <div class="card cyber-card p-3 p-md-4 mb-4">
+        <form action="{{ url_for('radar') }}" method="GET">
+            {% if categoria_ativa %}
+            <input type="hidden" name="cat" value="{{ categoria_ativa }}">
+            {% endif %}
+
+            <div class="input-group input-group-lg">
+                <input
+                    type="search"
+                    name="q"
+                    class="form-control bg-dark text-white border-secondary"
+                    placeholder="Ex: PIX, leilão, advogado, WhatsApp, AnyDesk, spoofing..."
+                    value="{{ termo_busca }}"
+                    aria-label="Pesquisar no Radar de Golpes"
+                >
+                <button type="submit" class="btn btn-warning fw-bold px-4">🔎 Buscar</button>
+            </div>
+        </form>
+
+        <!-- Filtros rápidos de Categoria -->
+        {% if categorias|length > 1 or termo_busca or categoria_ativa %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top border-secondary border-opacity-25">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('radar', q=termo_busca or None) }}"
+                   class="btn btn-sm {{ 'btn-warning fw-bold' if not categoria_ativa else 'btn-outline-secondary text-light' }}">
+                    Todos
+                </a>
+                {% for cat in categorias %}
+                <a href="{{ url_for('radar', cat=cat, q=termo_busca or None) }}"
+                   class="btn btn-sm {{ 'btn-warning fw-bold' if categoria_ativa == cat else 'btn-outline-secondary text-light' }}">
+                    {{ cat }}
+                </a>
+                {% endfor %}
+            </div>
+
+            {% if termo_busca or categoria_ativa %}
+            <a href="{{ url_for('radar') }}" class="btn btn-outline-info btn-sm fw-semibold">
+                ✕ Limpar filtros
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Contador de Resultados -->
+    {% if termo_busca or categoria_ativa %}
+    <p class="small text-secondary mb-3">
+        Encontrado(s) <strong class="text-white">{{ total_resultados }}</strong> estudo(s)
+        {% if termo_busca %}para <strong class="text-warning">"{{ termo_busca }}"</strong>{% endif %}
+        {% if categoria_ativa %}na categoria <strong class="text-info">{{ categoria_ativa }}</strong>{% endif %}.
+    </p>
+    {% endif %}
+
+    <!-- Lista de Artigos -->
     {% if artigos %}
     <div class="row g-4">
         {% for artigo in artigos %}
@@ -34,10 +89,41 @@
         </div>
         {% endfor %}
     </div>
+
+    <!-- Paginação (aparece automaticamente quando passar de 12 artigos) -->
+    {% if total_paginas > 1 %}
+    <nav aria-label="Paginação do Radar" class="mt-5">
+        <ul class="pagination justify-content-center gap-2">
+            <li class="page-item {{ 'disabled' if pagina <= 1 }}">
+                <a class="page-link bg-dark text-info border-secondary rounded-3"
+                   href="{{ url_for('radar', page=pagina-1, q=termo_busca or None, cat=categoria_ativa or None) }}">
+                    ⬅️ Anterior
+                </a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link bg-dark text-light border-secondary rounded-3">
+                    Página {{ pagina }} de {{ total_paginas }}
+                </span>
+            </li>
+            <li class="page-item {{ 'disabled' if pagina >= total_paginas }}">
+                <a class="page-link bg-dark text-info border-secondary rounded-3"
+                   href="{{ url_for('radar', page=pagina+1, q=termo_busca or None, cat=categoria_ativa or None) }}">
+                    Próxima ➡️
+                </a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
     {% else %}
-    <div class="card cyber-card p-5 text-center text-secondary">
-        Nenhum estudo publicado ainda. Em breve novos casos reais serão adicionados ao Radar.
+    <div class="card cyber-card p-5 text-center">
+        <p class="text-light fw-semibold mb-2">Nenhum estudo encontrado para essa busca.</p>
+        <p class="small text-secondary mb-3">Tente pesquisar por palavras mais curtas (ex.: "PIX", "WhatsApp", "banco", "leilão").</p>
+        <div>
+            <a href="{{ url_for('radar') }}" class="btn btn-outline-warning btn-sm fw-semibold">Ver todos os estudos</a>
+        </div>
     </div>
     {% endif %}
 </div>
 {% endblock %}
+

@@ -10,6 +10,8 @@ import re
 import ipaddress
 import requests
 import time
+import math
+import unicodedata
 from collections import OrderedDict
 from urllib.parse import urlparse
 
@@ -42,7 +44,17 @@ with app.app_context():
 
 CONTEUDO_DIR = os.path.join(app.root_path, 'conteudo')
 
+_cache_radar = {'assinatura': None, 'artigos': []}
+
+def normalizar_texto(texto):
+    """Remove acentos e converte para minúsculas para buscas precisas."""
+    texto_nfkd = unicodedata.normalize('NFKD', texto or '')
+    sem_acentos = ''.join(c for c in texto_nfkd if not unicodedata.combining(c))
+    return sem_acentos.lower()
+
+
 def ler_artigo_md(slug):
+    """Lê e converte um arquivo .md específico da pasta conteudo/ com segurança."""
     if not os.path.isdir(CONTEUDO_DIR):
         return None
 
@@ -60,29 +72,54 @@ def ler_artigo_md(slug):
     html_gerado = conversor.convert(texto_bruto)
     meta = conversor.Meta
 
+    title = meta.get('title', [slug.replace('-', ' ').title()])[0]
+    description = meta.get('description', ['Estudo técnico sobre segurança digital e prevenção a golpes.'])[0]
+    category = meta.get('category', ['Radar de Golpes'])[0]
+    date = meta.get('date', ['2026-12-27'])[0]
+    read_time = meta.get('readtime', ['3 min'])[0]
+
+    texto_limpo = re.sub(r'<[^>]+>', ' ', html_gerado)
+
     return {
         'slug': slug,
-        'title': meta.get('title', [slug.replace('-', ' ').title()])[0],
-        'description': meta.get('description', ['Estudo técnico sobre segurança digital e prevenção a golpes.'])[0],
-        'category': meta.get('category', ['Radar de Golpes'])[0],
-        'date': meta.get('date', ['2026-12-27'])[0],
-        'read_time': meta.get('readtime', ['3 min'])[0],
+        'title': title,
+        'description': description,
+        'category': category,
+        'date': date,
+        'read_time': read_time,
         'html': html_gerado,
+        'busca_titulo': normalizar_texto(f"{title} {description} {category}"),
+        'busca_completa': normalizar_texto(f"{title} {description} {category} {texto_limpo}"),
     }
+
+
 def listar_artigos():
+    """Retorna todos os artigos da pasta conteudo/ com cache automático por modificação."""
     if not os.path.isdir(CONTEUDO_DIR):
         return []
 
+    arquivos_md = sorted(f for f in os.listdir(CONTEUDO_DIR) if f.endswith('.md'))
+    assinatura = tuple(
+        (f, os.path.getmtime(os.path.join(CONTEUDO_DIR, f)))
+        for f in arquivos_md
+    )
+
+    if _cache_radar['assinatura'] == assinatura:
+        return _cache_radar['artigos']
+
     artigos = []
-    for arquivo in os.listdir(CONTEUDO_DIR):
-        if arquivo.endswith('.md'):
-            artigo = ler_artigo_md(arquivo[:-3])
-            if artigo:
-                artigos.append(artigo)
+    for arquivo in arquivos_md:
+        artigo = ler_artigo_md(arquivo[:-3])
+        if artigo:
+            artigos.append(artigo)
 
     artigos.sort(key=lambda item: item['date'], reverse=True)
+    _cache_radar['assinatura'] = assinatura
+    _cache_radar['artigos'] = artigos
     return artigos
 
+
+# MANTENHA ESTA PARTE INTACTA ABAIXO:
 class CacheMemoria:
     def __init__(self, max_itens=200, ttl_segundos=21600):
         self.max_itens = max_itens
@@ -97,7 +134,6 @@ class CacheMemoria:
         if time.time() > expira_em:
             self._dados.pop(chave, None)
             return None
-        # Marca como usado recentemente (LRU)
         self._dados.move_to_end(chave)
         return valor
 
@@ -105,7 +141,6 @@ class CacheMemoria:
         if chave in self._dados:
             self._dados.move_to_end(chave)
         self._dados[chave] = (valor, time.time() + self.ttl)
-        # Remove o item mais antigo se passar do limite de memória
         if len(self._dados) > self.max_itens:
             self._dados.popitem(last=False)
 
@@ -113,6 +148,7 @@ class CacheMemoria:
 cache_cnpj = CacheMemoria(max_itens=200, ttl_segundos=86400)  # 24 horas
 cache_ip = CacheMemoria(max_itens=300, ttl_segundos=21600)    # 6 horas
 cache_whois = CacheMemoria(max_itens=300, ttl_segundos=86400)  # 24 horas
+
 
 
 def normalizar_dominio(url_bruta):
@@ -339,8 +375,51 @@ def fui_vitima():
 
 @app.route('/radar')
 def radar():
-    artigos = listar_artigos()
-    return render_template('radar.html', artigos=artigos)
+    todos_artigos = listar_artigos()
+    categorias = sorted({a['category'] for a in todos_artigos})
+
+    termo_busca = request.args.get('q', '').strip()
+    categoria_ativa = request.args.get('cat', '').strip()
+    pagina = request.args.get('page', 1, type=int)
+
+    artigos_filtrados = todos_artigos
+
+    if categoria_ativa:
+        artigos_filtrados = [
+            a for a in artigos_filtrados if a['category'] == categoria_ativa
+        ]
+
+    if termo_busca:
+        palavras = normalizar_texto(termo_busca).split()
+        artigos_filtrados = [
+            a for a in artigos_filtrados
+            if all(p in a['busca_completa'] for p in palavras)
+        ]
+        artigos_filtrados.sort(
+            key=lambda a: all(p in a['busca_titulo'] for p in palavras),
+            reverse=True
+        )
+
+    por_pagina = 12
+    total_resultados = len(artigos_filtrados)
+    total_paginas = max(1, math.ceil(total_resultados / por_pagina))
+    pagina = max(1, min(pagina, total_paginas))
+
+    inicio = (pagina - 1) * por_pagina
+    artigos_pagina = artigos_filtrados[inicio:inicio + por_pagina]
+
+    return render_template(
+        'radar.html',
+        artigos=artigos_pagina,
+        categorias=categorias,
+        termo_busca=termo_busca,
+        categoria_ativa=categoria_ativa,
+        pagina=pagina,
+        total_paginas=total_paginas,
+        total_resultados=total_resultados,
+        total_acervo=len(todos_artigos)
+    )
+
 
 
 @app.route('/radar/<slug>')
