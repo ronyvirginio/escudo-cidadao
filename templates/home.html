@@ -78,25 +78,27 @@
             <span class="mt-auto text-danger fw-semibold small">Abrir protocolo de emergência ➔</span>
         </a>
 
-        <!-- Card 4: Radar de Golpes & Casos Reais -->
-        <a href="{{ url_for('radar') }}" class="bento-card bento-span-7 bento-glow-amber text-decoration-none">
+                <!-- Card 4: Radar de Golpes & Casos Reais -->
+        <div class="bento-card bento-span-7 bento-glow-amber">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <span class="bento-tag tag-amber">📡 Radar de Golpes</span>
                 <span class="small text-warning">Estudos &amp; Casos Reais</span>
             </div>
-            <h2 class="h4 fw-bold text-white mb-2">Análises Técnicas e Novos Golpes</h2>
+            <h2 class="h4 fw-bold text-white mb-2">
+                <a href="{{ url_for('radar') }}" class="text-white text-decoration-none">Análises Técnicas e Novos Golpes</a>
+            </h2>
             <p class="text-secondary small mb-3">
-                Artigos diretos explicando como operam fraudes atuais — Spoofing de número bancário, falsos leilões, biometria facial, engenharia social guiada, dentre diversos artigos.
+                Artigos diretos explicando como operam fraudes atuais — clique em um tema abaixo para abrir o estudo completo ou explore todo o acervo.
             </p>
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <span class="scam-badge py-1 px-2 small">#Spoofing</span>
-                <span class="scam-badge py-1 px-2 small">#FalsoAdvogado</span>
-                <span class="scam-badge py-1 px-2 small">#LeilãoFalso</span>
-                <span class="scam-badge py-1 px-2 small">#EngenhariaSocial</span>
-                <span class="scam-badge py-1 px-2 small">#TrojandeAcessoRemoto</span>
+                <a href="{{ url_for('ver_artigo', slug='estudo-spoofing') }}" class="scam-badge py-1 px-2 small text-decoration-none">#Spoofing</a>
+                <a href="{{ url_for('ver_artigo', slug='golpe-falso-advogado') }}" class="scam-badge py-1 px-2 small text-decoration-none">#FalsoAdvogado</a>
+                <a href="{{ url_for('ver_artigo', slug='golpe-falso-leilao') }}" class="scam-badge py-1 px-2 small text-decoration-none">#LeilãoFalso</a>
+                <a href="{{ url_for('ver_artigo', slug='engenharia-social-guiada') }}" class="scam-badge py-1 px-2 small text-decoration-none">#EngenhariaSocial</a>
+                <a href="{{ url_for('ver_artigo', slug='trojan-acesso-remoto') }}" class="scam-badge py-1 px-2 small text-decoration-none">#TrojandeAcessoRemoto</a>
             </div>
-            <span class="mt-auto text-warning fw-semibold small">Explorar estudos e casos ➔</span>
-        </a>
+            <a href="{{ url_for('radar') }}" class="mt-auto text-warning fw-semibold small text-decoration-none">Explorar todos os estudos e casos ➔</a>
+        </div>
 
         <!-- Card 5: Central OSINT (Largura Total) -->
         <div class="bento-card bento-span-12">
