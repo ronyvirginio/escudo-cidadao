@@ -514,7 +514,6 @@ def contato():
         mensagem_retorno=mensagem_retorno
     )
 
-
 @app.route('/sitemap.xml')
 def sitemap():
     base_url = 'https://escudocidadao.com.br'
@@ -528,10 +527,9 @@ def sitemap():
         ('/sobre', '0.8', 'monthly'),
         ('/ferramentas/cnpj', '0.9', 'monthly'),
         ('/ferramentas/ip', '0.9', 'monthly'),
-        ('/contato'),
-        ('/politica-de-privacidade')
-
-    ]
+        ('/contato', '0.7', 'monthly'),
+        ('/politica-de-privacidade', '0.5', 'yearly'),
+     ]
 
     urls_xml = []
     for caminho, prioridade, freq in rotas_fixas:
