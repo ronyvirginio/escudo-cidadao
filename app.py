@@ -12,13 +12,11 @@ import requests
 import time
 import math
 import unicodedata
-import smtplib
-import ssl
-from email.message import EmailMessage
+import json
+import urllib.request
+import urllib.error
 from collections import OrderedDict
 from urllib.parse import urlparse
-
-
 
 app = Flask(__name__)
 
@@ -457,41 +455,57 @@ def contato():
             status_envio = 'erro'
             mensagem_retorno = 'Por favor, preencha todos os campos obrigatórios.'
         else:
-            smtp_user = os.environ.get('SMTP_USER')         # Seu Gmail (configurado no Render)
-            smtp_pass = os.environ.get('SMTP_PASS')         # Senha de App de 16 dígitos do Google
-            email_destino = os.environ.get('EMAIL_DESTINO', smtp_user)
+            resend_api_key = os.environ.get('RESEND_API_KEY')
+            email_destino = os.environ.get('EMAIL_DESTINO') or os.environ.get('SMTP_USER')
 
-            if smtp_user and smtp_pass:
+            if resend_api_key and email_destino:
                 try:
-                    msg = EmailMessage()
-                    msg['Subject'] = f'[Escudo Cidadão] {assunto} - {nome}'
-                    msg['From'] = smtp_user
-                    msg['To'] = email_destino
-                    msg['Reply-To'] = email_usuario
-                    msg.set_content(
-                        f"Nova mensagem recebida pelo portal Escudo Digital Cidadão:\n\n"
-                        f"Nome: {nome}\n"
-                        f"E-mail: {email_usuario}\n"
-                        f"Assunto: {assunto}\n\n"
-                        f"Mensagem:\n{mensagem}\n"
+                    payload = {
+                        "from": "Escudo Digital Cidadão <onboarding@resend.dev>",
+                        "to": [email_destino],
+                        "reply_to": email_usuario,
+                        "subject": f"[Escudo Cidadão] {assunto} - {nome}",
+                        "text": (
+                            f"Nova mensagem recebida pelo portal Escudo Digital Cidadão:\n\n"
+                            f"Nome: {nome}\n"
+                            f"E-mail: {email_usuario}\n"
+                            f"Assunto: {assunto}\n\n"
+                            f"Mensagem:\n{mensagem}\n"
+                        )
+                    }
+
+                    req = urllib.request.Request(
+                        "https://api.resend.com/emails",
+                        data=json.dumps(payload).encode("utf-8"),
+                        headers={
+                            "Authorization": f"Bearer {resend_api_key}",
+                            "Content-Type": "application/json",
+                            "User-Agent": "EscudoDigitalCidadao/1.0"
+                        },
+                        method="POST"
                     )
 
-                    contexto = ssl.create_default_context()
-                    with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=contexto, timeout=10) as servidor:
-                        servidor.login(smtp_user, smtp_pass)
-                        servidor.send_message(msg)
+                    with urllib.request.urlopen(req, timeout=10) as resposta:
+                        if 200 <= resposta.status < 300:
+                            status_envio = 'ok'
+                            mensagem_retorno = '✅ Mensagem enviada com sucesso! Retornaremos o contato pelo e-mail informado.'
+                        else:
+                            status_envio = 'erro'
+                            mensagem_retorno = '⚠️ Não foi possível enviar agora. Tente novamente em alguns instantes.'
 
-                    status_envio = 'ok'
-                    mensagem_retorno = '✅ Mensagem enviada com sucesso! Retornaremos o contato pelo e-mail informado.'
+                except urllib.error.HTTPError as e:
+                    detalhe = e.read().decode("utf-8", errors="ignore")
+                    print(f"[ERRO CONTATO API] HTTP {e.code}: {detalhe}", flush=True)
+                    status_envio = 'erro'
+                    mensagem_retorno = '⚠️ Não foi possível enviar agora. Tente novamente em alguns instantes.'
                 except Exception as e:
-                    print(f"[ERRO CONTATO SMTP] {e}", flush=True)
+                    print(f"[ERRO CONTATO API] {e}", flush=True)
                     status_envio = 'erro'
                     mensagem_retorno = '⚠️ Não foi possível enviar agora. Tente novamente em alguns instantes.'
             else:
-                # Modo de teste local sem SMTP configurado
                 print(f"[CONTATO RECEBIDO] {nome} ({email_usuario}) | {assunto}: {mensagem}", flush=True)
                 status_envio = 'ok'
-                mensagem_retorno = '✅ Mensagem registrada com sucesso! (Modo local: configure SMTP_USER e SMTP_PASS no Render para receber por e-mail).'
+                mensagem_retorno = '✅ Mensagem registrada com sucesso! (Configure RESEND_API_KEY e EMAIL_DESTINO no Render para receber por e-mail).'
 
     return render_template(
         'contato.html',
