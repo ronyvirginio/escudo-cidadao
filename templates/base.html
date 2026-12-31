@@ -113,17 +113,27 @@
     </main>
 
     <!-- Rodapé Compartilhado -->
-    <footer class="container text-center mt-5 pt-4 pb-5 text-secondary border-top border-secondary border-opacity-25">
-        <small>
+        <footer class="container text-center mt-5 pt-4 pb-5 text-secondary border-top border-secondary border-opacity-25">
+        <p class="small mb-2">
             Plataforma independente e gratuita idealizada e mantida por
-            <a href="{{ url_for('sobre') }}" class="text-light fw-semibold text-decoration-none">Ronieryson Pereira Virginio</a>.<br>
-            Contato para sugestões, dúvidas ou relatos de novos golpes:
-            <a href="mailto:rony.vontade@gmail.com" class="text-info text-decoration-none">rony.vontade@gmail.com</a><br>
-            <a href="https://github.com/ronyvirginio/escudo-cidadao" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-3">
+            <a href="{{ url_for('sobre') }}" class="text-light fw-semibold text-decoration-none">Ronieryson Pereira Virginio</a>.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3 small mt-2">
+            <a href="{{ url_for('sobre') }}" class="text-secondary text-decoration-none">Sobre o Projeto</a>
+            <span class="text-secondary">•</span>
+            <a href="{{ url_for('contato') }}" class="text-info text-decoration-none fw-semibold">Contato</a>
+            <span class="text-secondary">•</span>
+            <a href="{{ url_for('politica_privacidade') }}" class="text-secondary text-decoration-none">Política de Privacidade (LGPD)</a>
+        </div>
+
+        <div class="mt-3">
+            <a href="https://github.com/ronyvirginio/escudo-cidadao" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
                 💻 Código-fonte no GitHub
             </a>
-        </small>
+        </div>
     </footer>
+
 
     <!-- Modal LGPD / Download Cartilha (Disponível em Todas as Páginas) -->
     <div class="modal fade" id="modalCartilha" tabindex="-1" aria-hidden="true">
@@ -149,6 +159,23 @@
                         <div class="mb-4">
                             <label class="form-label fw-bold text-light">Cidade / Estado</label>
                             <input type="text" class="form-control" name="cidade" placeholder="Ex: Barra de São Francisco - ES" required>
+                        </div>
+                        <!-- Aviso de Atualização Constante -->
+                        <div class="p-3 rounded-3 mb-3 border border-warning border-opacity-50" style="background: rgba(245, 158, 11, 0.08);">
+                            <p class="small text-light mb-0">
+                                🔄 <strong class="text-warning">Cartilha em constante atualização:</strong> Os golpes digitais evoluem todos os meses e este material recebe novos conteúdos e medidas de proteção frequentemente. Se o seu último download foi feito há bastante tempo, recomendamos baixar a versão mais recente novamente.
+                            </p>
+                        </div>
+
+                        <!-- Ciência da Política de Privacidade (LGPD) -->
+                        <div class="form-check mb-3 text-start">
+                            <input class="form-check-input" type="checkbox" id="aceite_cartilha_lgpd" required>
+                            <label class="form-check-label small text-secondary" for="aceite_cartilha_lgpd">
+                                Estou ciente de como meus dados são tratados e que posso solicitar sua remoção a qualquer momento, conforme a
+                                <a href="{{ url_for('politica_privacidade') }}" target="_blank" rel="noopener" class="text-info text-decoration-underline">
+                                    Política de Privacidade (LGPD)
+                                </a>.
+                            </label>
                         </div>
                         <button type="submit" class="btn btn-success w-100 fw-bold btn-lg">Concordar e Fazer Download</button>
                     </form>

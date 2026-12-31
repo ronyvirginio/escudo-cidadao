@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Política de Privacidade e LGPD | Escudo Digital Cidadão{% endblock %}
+{% block description %}Saiba como o projeto Escudo Digital Cidadão coleta, trata, protege e permite a exclusão dos seus dados pessoais em conformidade com a LGPD.{% endblock %}
+{% block canonical %}https://escudocidadao.com.br/politica-de-privacidade{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 880px;">
+    <div class="mb-4">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-info btn-sm fw-semibold">⬅️ Voltar ao Início</a>
+    </div>
+
+    <div class="card cyber-card p-4 p-md-5">
+        <div class="mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+            <span class="bento-tag tag-cyan mb-2">🛡️ Transparência &amp; LGPD</span>
+            <h1 class="h2 fw-bold text-white mb-2">Política de Privacidade</h1>
+            <p class="small text-secondary mb-0">
+                Última atualização: 31 de dezembro de 2026 • Em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD).
+            </p>
+        </div>
+
+        <div class="text-light lh-lg" style="font-size: 0.97rem;">
+            <h2 class="h5 fw-bold text-info mt-3">1. Quem somos e quem controla seus dados</h2>
+            <p class="text-secondary">
+                O portal <strong class="text-white">Escudo Digital Cidadão</strong> (<code>escudocidadao.com.br</code>) é uma iniciativa independente de educação digital e prevenção a fraudes, administrada por <strong class="text-white">Ronieryson Pereira Virginio</strong>, que atua como Controlador dos dados pessoais eventualmente tratados nesta plataforma.
+            </p>
+
+            <h2 class="h5 fw-bold text-info mt-4">2. Quais dados coletamos e para qual finalidade</h2>
+            <p class="text-secondary">
+                Adotamos o princípio da <strong class="text-white">minimização de dados</strong>: coletamos apenas o estritamente necessário para o funcionamento do portal:
+            </p>
+            <ul class="text-secondary">
+                <li class="mb-2"><strong class="text-white">Download da Cartilha Preventiva:</strong> dados informados voluntariamente no formulário (como nome e/ou e-mail) são utilizados exclusivamente para contabilizar o alcance social do projeto e, quando autorizado, informar sobre atualizações relevantes da cartilha.</li>
+                <li class="mb-2"><strong class="text-white">Formulário de Contato:</strong> nome, e-mail e o conteúdo da mensagem enviada são usados apenas para responder à sua solicitação, dúvida, sugestão ou pedido de remoção de dados.</li>
+                <li class="mb-2"><strong class="text-white">Ferramentas OSINT (WHOIS, CNPJ e Análise de IP):</strong> os domínios, CNPJs ou IPs consultados são processados em tempo real para gerar o resultado na tela e podem permanecer em <strong>cache temporário em memória</strong> (entre 6 e 24 horas) apenas para evitar sobrecarga nas APIs públicas. Não vendemos nem criamos perfis comportamentais com base nessas consultas.</li>
+                <li class="mb-2"><strong class="text-white">Dados técnicos de acesso:</strong> registros básicos de servidor (como endereço IP, navegador e data/hora de acesso) podem ser registrados pela infraestrutura de hospedagem para proteção contra ataques, estabilidade do serviço e cumprimento do Marco Civil da Internet (Lei nº 12.965/2014).</li>
+            </ul>
+
+            <h2 class="h5 fw-bold text-info mt-4">3. Bases legais para o tratamento (Art. 7º da LGPD)</h2>
+            <p class="text-secondary">
+                O tratamento de dados neste portal fundamenta-se no <strong class="text-white">consentimento do titular</strong> (ao preencher formulários), no <strong class="text-white">legítimo interesse</strong> (segurança e melhoria contínua do portal educativo) e no <strong class="text-white">cumprimento de obrigação legal ou regulatória</strong>.
+            </p>
+
+            <h2 class="h5 fw-bold text-info mt-4">4. Compartilhamento de dados com terceiros</h2>
+            <p class="text-secondary">
+                O Escudo Digital Cidadão <strong class="text-white">não vende, aluga ou comercializa dados pessoais</strong> sob nenhuma hipótese. O compartilhamento técnico ocorre apenas quando estritamente necessário para operar o site:
+            </p>
+            <ul class="text-secondary">
+                <li>Provedor de hospedagem em nuvem (para manter o site e banco de dados ativos com criptografia HTTPS).</li>
+                <li>Serviços públicos consultados sob demanda nas ferramentas OSINT (como servidores WHOIS, BrasilAPI para CNPJ e IP-API para geolocalização de IP), recebendo apenas o dado consultado pelo usuário.</li>
+                <li>Autoridades públicas, exclusivamente mediante obrigação legal ou ordem judicial.</li>
+            </ul>
+
+            <h2 class="h5 fw-bold text-info mt-4">5. Segurança e tempo de retenção</h2>
+            <p class="text-secondary">
+                Todo o tráfego do portal utiliza criptografia TLS/HTTPS. Os dados fornecidos voluntariamente são mantidos apenas pelo tempo necessário para cumprir a finalidade informada ou até que o titular solicite sua eliminação.
+            </p>
+
+            <h2 class="h5 fw-bold text-info mt-4">6. Seus direitos como titular — incluindo remoção de dados (Art. 18 da LGPD)</h2>
+            <p class="text-secondary">
+                A qualquer momento e de forma gratuita, você tem o direito de solicitar:
+            </p>
+            <ul class="text-secondary">
+                <li><strong class="text-white">Confirmação e acesso:</strong> saber se possuímos algum dado seu e receber uma cópia.</li>
+                <li><strong class="text-white">Correção:</strong> atualizar dados incompletos, inexatos ou desatualizados.</li>
+                <li><strong class="text-white">Revogação do consentimento e exclusão/remoção definitiva:</strong> solicitar a eliminação completa dos seus dados pessoais de nossa base, ressalvadas as hipóteses legais de guarda obrigatória.</li>
+                <li><strong class="text-white">Informação sobre compartilhamento</strong> e esclarecimentos sobre esta política.</li>
+            </ul>
+
+            <div class="p-3 p-md-4 rounded-3 mt-4 border border-info border-opacity-50" style="background: rgba(6, 182, 212, 0.08);">
+                <h3 class="h6 fw-bold text-info mb-2">📩 Como solicitar a remoção ou acesso aos seus dados</h3>
+                <p class="small text-light mb-3">
+                    Para exercer qualquer direito previsto na LGPD — incluindo a <strong>remoção completa dos seus dados pessoais</strong> — basta enviar uma solicitação pela nossa página de contato selecionando o assunto <strong>"Remoção de Dados / LGPD"</strong>. Sua solicitação será atendida em prazo razoável após validação básica de identidade.
+                </p>
+                <a href="{{ url_for('contato', assunto='lgpd') }}" class="btn btn-info btn-sm fw-bold">
+                    Solicitar remoção ou falar sobre privacidade ➔
+                </a>
+            </div>
+
+            <h2 class="h5 fw-bold text-info mt-4">7. Atualizações desta Política</h2>
+            <p class="text-secondary mb-0">
+                Esta Política de Privacidade pode ser atualizada periodicamente para refletir melhorias nas ferramentas do portal ou alterações legislativas. A data da última revisão estará sempre indicada no topo desta página.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -12,6 +12,9 @@ import requests
 import time
 import math
 import unicodedata
+import smtplib
+import ssl
+from email.message import EmailMessage
 from collections import OrderedDict
 from urllib.parse import urlparse
 
@@ -429,6 +432,74 @@ def ver_artigo(slug):
         abort(404)
     return render_template('artigo.html', artigo=artigo)
 
+@app.route('/contato', methods=['GET', 'POST'])
+def contato():
+    assunto_pre = request.args.get('assunto', 'geral')
+    status_envio = None
+    mensagem_retorno = None
+
+    if request.method == 'POST':
+        # Bloqueia bots que preenchem o campo oculto
+        if request.form.get('website'):
+            return render_template(
+                'contato.html',
+                assunto_pre=assunto_pre,
+                status_envio='ok',
+                mensagem_retorno='Mensagem enviada com sucesso!'
+            )
+
+        nome = request.form.get('nome', '').strip()
+        email_usuario = request.form.get('email', '').strip()
+        assunto = request.form.get('assunto', 'Contato').strip()
+        mensagem = request.form.get('mensagem', '').strip()
+
+        if not nome or not email_usuario or not mensagem:
+            status_envio = 'erro'
+            mensagem_retorno = 'Por favor, preencha todos os campos obrigatórios.'
+        else:
+            smtp_user = os.environ.get('SMTP_USER')         # Seu Gmail (configurado no Render)
+            smtp_pass = os.environ.get('SMTP_PASS')         # Senha de App de 16 dígitos do Google
+            email_destino = os.environ.get('EMAIL_DESTINO', smtp_user)
+
+            if smtp_user and smtp_pass:
+                try:
+                    msg = EmailMessage()
+                    msg['Subject'] = f'[Escudo Cidadão] {assunto} - {nome}'
+                    msg['From'] = smtp_user
+                    msg['To'] = email_destino
+                    msg['Reply-To'] = email_usuario
+                    msg.set_content(
+                        f"Nova mensagem recebida pelo portal Escudo Digital Cidadão:\n\n"
+                        f"Nome: {nome}\n"
+                        f"E-mail: {email_usuario}\n"
+                        f"Assunto: {assunto}\n\n"
+                        f"Mensagem:\n{mensagem}\n"
+                    )
+
+                    contexto = ssl.create_default_context()
+                    with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=contexto, timeout=10) as servidor:
+                        servidor.login(smtp_user, smtp_pass)
+                        servidor.send_message(msg)
+
+                    status_envio = 'ok'
+                    mensagem_retorno = '✅ Mensagem enviada com sucesso! Retornaremos o contato pelo e-mail informado.'
+                except Exception as e:
+                    print(f"[ERRO CONTATO SMTP] {e}", flush=True)
+                    status_envio = 'erro'
+                    mensagem_retorno = '⚠️ Não foi possível enviar agora. Tente novamente em alguns instantes.'
+            else:
+                # Modo de teste local sem SMTP configurado
+                print(f"[CONTATO RECEBIDO] {nome} ({email_usuario}) | {assunto}: {mensagem}", flush=True)
+                status_envio = 'ok'
+                mensagem_retorno = '✅ Mensagem registrada com sucesso! (Modo local: configure SMTP_USER e SMTP_PASS no Render para receber por e-mail).'
+
+    return render_template(
+        'contato.html',
+        assunto_pre=assunto_pre,
+        status_envio=status_envio,
+        mensagem_retorno=mensagem_retorno
+    )
+
 
 @app.route('/sitemap.xml')
 def sitemap():
@@ -480,10 +551,9 @@ def sitemap():
 def sobre():
     return render_template('sobre.html')
 
-
-'''@app.route('/robots.txt')
-def robots_txt():
-    return "User-agent: *\nAllow: /", 200, {'Content-Type': 'text/plain'}'''
+@app.route('/politica-de-privacidade')
+def politica_privacidade():
+    return render_template('privacidade.html')
 
 @app.route('/robots.txt')
 def robots_txt():

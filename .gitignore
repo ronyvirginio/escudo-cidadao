@@ -12,3 +12,6 @@ __pycache__/
 # Configurações da IDE (PyCharm) e segredos locais
 .idea/
 .env
+
+carimbar_cartilha.py
+cartilha_original.pdf
