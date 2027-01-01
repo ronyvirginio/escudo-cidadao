@@ -16,9 +16,19 @@ import json
 import urllib.request
 import urllib.error
 from collections import OrderedDict
-from urllib.parse import urlparse
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=3, x_proto=1, x_host=1, x_prefix=1)
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    default_limits=["200 per day", "60 per hour"],
+    storage_uri="memory://",
+)
 
 # Configuração do Banco de Dados
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///dados_locais.db')
@@ -179,7 +189,11 @@ def registrar_acesso():
     ip_visitante = request.headers.get('X-Forwarded-For', request.remote_addr)
     metadados = request.headers.get('User-Agent')
     hora_acesso = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    print(f"[NOVO ACESSO] Rota: {request.path} | Data: {hora_acesso} | IP Real: {ip_visitante} | Info: {metadados}", flush=True)
+    print(
+        f"[NOVO ACESSO] Rota: {request.path} | Data: {hora_acesso} | "
+        f"remote_addr: {request.remote_addr} | XFF: {request.headers.get('X-Forwarded-For')} | Info: {metadados}",
+        flush=True
+    )
 
 
 @app.route('/')
@@ -198,10 +212,12 @@ def simulador_whatsapp():
 
 
 @app.route('/ferramentas/whois')
+@limiter.limit("10 per minute")
 def ferramenta_whois():
     return render_template('whois.html')
 
 @app.route('/ferramentas/cnpj', methods=['GET', 'POST'])
+@limiter.limit("10 per minute", methods=["POST"])
 def ferramenta_cnpj():
     dados = None
     alerta = None
@@ -288,6 +304,7 @@ def ferramenta_cnpj():
 
 
 @app.route('/ferramentas/ip', methods=['GET', 'POST'])
+@limiter.limit("10 per minute", methods=["POST"])
 def ferramenta_ip():
     dados = None
     alerta = None
@@ -323,6 +340,13 @@ def ferramenta_ip():
                         timeout=5
                     )
                     bruto = resp.json()
+                    if resp.status_code != 200:
+                        bruto = {}
+                    else:
+                        try:
+                            bruto = resp.json()
+                        except ValueError:
+                            bruto = {}
 
                     if bruto.get('status') == 'success':
                         eh_proxy = bruto.get('proxy', False)
@@ -431,6 +455,7 @@ def ver_artigo(slug):
     return render_template('artigo.html', artigo=artigo)
 
 @app.route('/contato', methods=['GET', 'POST'])
+@limiter.limit("5 per minute", methods=["POST"])
 def contato():
     assunto_pre = request.args.get('assunto', 'geral')
     status_envio = None
@@ -575,7 +600,7 @@ def robots_txt():
 
 
 @app.route('/analise', methods=['POST'])
-@app.route('/analise', methods=['POST'])
+@limiter.limit("10 per minute")
 def analise_site():
     url_digitada = request.form.get('url', '').strip()
     dominio = normalizar_dominio(url_digitada)
@@ -635,21 +660,55 @@ def analise_site():
 
 
 @app.route('/baixar_cartilha', methods=['POST'])
+@limiter.limit("5 per hour")
 def baixar_cartilha():
+    nome = (request.form.get('nome') or '').strip()
+    email = (request.form.get('email') or '').strip()
+    cidade = (request.form.get('cidade') or '').strip()
 
-    nome = request.form.get('nome')
-    email = request.form.get('email')
-    cidade = request.form.get('cidade')
-    ip_visitante = request.headers.get('X-Forwarded-For', request.remote_addr)
+    if not nome or not email or not cidade:
+        return "Preencha nome, e-mail e cidade para baixar a cartilha.", 400
+
+    if '@' not in email or '.' not in email.split('@')[-1]:
+        return "Informe um endereço de e-mail válido para baixar a cartilha.", 400
+
+    caminho_pdf = os.path.join(app.root_path, 'cart', 'cartilha.pdf')
+    if not os.path.isfile(caminho_pdf):
+        print(f"[ERRO CARTILHA] Arquivo não encontrado em {caminho_pdf}", flush=True)
+        abort(404)
+
+    ip_visitante = (request.remote_addr or '').strip()[:50]
     hora = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
-    novo_registro = Cidadao(nome=nome, email=email, cidade=cidade, ip=ip_visitante, data_acesso=hora)
-    db.session.add(novo_registro)
-    db.session.commit()
-    print(f"[CADASTRO REALIZADO] {nome} de {cidade} salvos no banco. Iniciando download do PDF.", flush=True)
+    try:
+        novo_registro = Cidadao(
+            nome=nome[:150],
+            email=email[:150],
+            cidade=cidade[:100],
+            ip=ip_visitante,
+            data_acesso=hora,
+        )
+        db.session.add(novo_registro)
+        db.session.commit()
+        print(
+            f"[CADASTRO REALIZADO] {nome[:150]} de {cidade[:100]} salvos no banco. Iniciando download do PDF.",
+            flush=True
+        )
+    except Exception as e:
+        db.session.rollback()
+        print(f"[ERRO BANCO CARTILHA] {e}", flush=True)
+        return (
+            "Não foi possível registrar a solicitação agora. Tente novamente em instantes.",
+            500,
+        )
 
-    caminho_pdf = os.path.join(app.root_path, 'static', 'cartilha.pdf')
-    return send_file(caminho_pdf, as_attachment=True)
+    return send_file(
+        caminho_pdf,
+        as_attachment=True,
+        download_name='cartilha-escudo-digital-cidadao.pdf'
+    )
+
+
 
 @app.route('/admin_relatorio')
 def admin_relatorio():
@@ -662,6 +721,12 @@ def admin_relatorio():
     todos_cidadaos = Cidadao.query.order_by(Cidadao.id.desc()).all()
     return render_template('admin.html', cidadaos=todos_cidadaos)
 
+@app.errorhandler(429)
+def limite_excedido(e):
+    return (
+        "Muitas requisições em pouco tempo. Aguarde alguns instantes e tente novamente.",
+        429,
+    )
 
 if __name__ == '__main__':
     app.run(debug=True)
