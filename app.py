@@ -186,15 +186,13 @@ def registrar_acesso():
     # Ignora arquivos estáticos (CSS, JS, imagens) para não poluir o log do Render
     if request.path.startswith('/static') or request.path == '/favicon.ico':
         return
-    ip_visitante = request.headers.get('X-Forwarded-For', request.remote_addr)
     metadados = request.headers.get('User-Agent')
     hora_acesso = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
     print(
         f"[NOVO ACESSO] Rota: {request.path} | Data: {hora_acesso} | "
-        f"remote_addr: {request.remote_addr} | XFF: {request.headers.get('X-Forwarded-For')} | Info: {metadados}",
+        f"IP Real: {request.remote_addr} | Info: {metadados}",
         flush=True
     )
-
 
 @app.route('/')
 def index():
@@ -212,7 +210,6 @@ def simulador_whatsapp():
 
 
 @app.route('/ferramentas/whois')
-@limiter.limit("10 per minute")
 def ferramenta_whois():
     return render_template('whois.html')
 
@@ -260,7 +257,6 @@ def ferramenta_cnpj():
                             except ValueError:
                                 data_formatada = data_abertura
 
-                    # Classificação de risco para o cidadão
                         if situacao.upper() != 'ATIVA':
                             alerta = f"🔴 ALERTA MÁXIMO: Este CNPJ consta como {situacao.upper()} na Receita Federal. Não realize pagamentos."
                             classe_alerta = "alert-danger"
@@ -313,8 +309,7 @@ def ferramenta_ip():
 
     if request.method == 'POST':
         if request.form.get('acao') == 'meu_ip':
-            ip_bruto = request.headers.get('X-Forwarded-For', request.remote_addr) or ''
-            ip_digitado = ip_bruto.split(',')[0].strip()
+            ip_digitado = (request.remote_addr or '').strip()
         else:
             ip_digitado = request.form.get('ip', '').strip()
 
@@ -339,7 +334,6 @@ def ferramenta_ip():
                         },
                         timeout=5
                     )
-                    bruto = resp.json()
                     if resp.status_code != 200:
                         bruto = {}
                     else:
